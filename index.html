@@ -22,6 +22,8 @@
     <link rel="stylesheet" href="css/icomoon.css">
     <link rel="stylesheet" href="css/style.css">
 
+	<link href="https://unpkg.com/tailwindcss@^2.0/dist/tailwind.min.css" rel="stylesheet">
+
 	<script type="text/javascript"
         src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
 	</script>
@@ -53,6 +55,12 @@
 	          <li class="nav-item"><a href="#projects-section" class="nav-link"><span>Projects</span></a></li>
 	          <!-- <li class="nav-item"><a href="#blog-section" class="nav-link"><span>My Blog</span></a></li> -->
 	          <li class="nav-item"><a href="#contact-section" class="nav-link"><span>Contact</span></a></li>
+			  <li class="nav-item">
+				<select id="lang-select" class="px-2 rounded nav-link bg-white text-gray-700">
+					<option value="en">🇬🇧 English</option>
+					<option value="fr">🇫🇷 Français</option>
+				</select>
+			</li>
 	        </ul>
 	      </div>
 	    </div>
@@ -348,6 +356,26 @@
 						      </div>
 						    </div>
 
+							<div class="col-lg-4 mb-4">
+						      <div class="bg-white rounded-lg shadow p-4">
+						        <h2 class="h5 font-weight-bold text-center mb-4">Keycloack</h2>
+
+						        <!-- Progress bar 1 -->
+						        <div class="progress mx-auto" data-value='80'>
+						          <span class="progress-left">
+                        			<span class="progress-bar border-primary"></span>
+						          </span>
+						          <span class="progress-right">
+                        			<span class="progress-bar border-primary"></span>
+						          </span>
+						          <div class="progress-value w-100 h-100 rounded-circle d-flex align-items-center justify-content-center">
+						            <div class="h2 font-weight-bold">80<sup class="small">%</sup></div>
+						          </div>
+						        </div>
+						        <!-- END -->
+						      </div>
+						    </div>
+
 						    <div class="col-lg-4 mb-4">
 						      <div class="bg-white rounded-lg shadow p-4">
 						        <h2 class="h5 font-weight-bold text-center mb-4">Flutter</h2>
@@ -413,9 +441,20 @@
 								</div>
 								<div class="col-md-6 animate-box">
 									<div class="progress-wrap ftco-animate">
-										<h3>CSS3</h3>
+										<h3>CSS</h3>
 										<div class="progress">
 										 	<div class="progress-bar color-4" role="progressbar" aria-valuenow="90"
+										  	aria-valuemin="0" aria-valuemax="100" style="width:90%">
+										    <span>90%</span>
+										  	</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-md-6 animate-box">
+									<div class="progress-wrap ftco-animate">
+										<h3>TypeScript</h3>
+										<div class="progress">
+										 	<div class="progress-bar color-5" role="progressbar" aria-valuenow="90"
 										  	aria-valuemin="0" aria-valuemax="100" style="width:90%">
 										    <span>90%</span>
 										  	</div>
@@ -445,7 +484,7 @@
 									</div>
 								</div><div class="col-md-6 animate-box">
 									<div class="progress-wrap ftco-animate">
-										<h3>Photoshop</h3>
+										<h3>JavaScript</h3>
 										<div class="progress">
 											 <div class="progress-bar color-1" role="progressbar" aria-valuenow="90"
 												  aria-valuemin="0" aria-valuemax="100" style="width:70%">
@@ -456,11 +495,11 @@
 								</div>
 								<div class="col-md-6 animate-box">
 									<div class="progress-wrap ftco-animate">
-										<h3>jQuery</h3>
+										<h3>Java</h3>
 										<div class="progress">
-											 <div class="progress-bar color-2" role="progressbar" aria-valuenow="85"
-											  aria-valuemin="0" aria-valuemax="100" style="width:85%">
-											<span>85%</span>
+											 <div class="progress-bar color-2" role="progressbar" aria-valuenow="90"
+											  aria-valuemin="0" aria-valuemax="100" style="width:90%">
+											<span>90%</span>
 											  </div>
 										</div>
 									</div>
@@ -567,56 +606,63 @@
     </section>
  
 
-    <section class="ftco-section ftco-project" id="projects-section">
-    	<div class="container-fluid px-md-0">
-    		<div class="row no-gutters justify-content-center pb-5">
-          <div class="col-md-12 heading-section text-center ftco-animate">
-          	<h1 class="big big-2">Projects</h1>
-            <h2 class="mb-4">Our Projects</h2>
-            <p>____</p>
+    <section id="projects-section" class="py-20 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h1 class="text-5xl font-extrabold text-gray-800 mb-2">Projects</h1>
+      <h2 class="text-xl text-gray-600 mb-4">Our Projects</h2>
+      <div class="w-20 h-1 bg-blue-600 mx-auto rounded"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      
+      <!-- Project Card -->
+      <div class="relative group rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-500 bg-white">
+        <img src="images/LOGOLOGIKA.png" alt="Logika" class="w-full h-64 object-cover transform group-hover:scale-110 transition duration-500">
+        <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+          <div class="text-center text-white">
+            <h3 class="text-xl font-bold text-white">Logika &amp; Team-X Group</h3>
+            <p class="text-sm">Web & Mobile Developer</p>
           </div>
         </div>
-    		<div class="row no-gutters">
-    			<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/LOGOLOGIKA.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="#">Logika &amp; Team-X Group</a></h3>
-	    					<span>Web developper</span>
-	    				</div>
-    				</div>
-  				</div>
-  				<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/logo-text.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="#">MedSen &amp; Site Web</a></h3>
-	    					<span>Web developper</span>
-	    				</div>
-    				</div>
-  				</div>
+      </div>
 
-    			<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/tektegui.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="#">Tek-Tegui &amp; Team-X Group</a></h3>
-	    					<span>Mobile developper</span>
-	    				</div>
-    				</div>
-    			</div>
-    			<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/logidoo.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="#">Logidoo &amp; Team-X Group</a></h3>
-	    					<span>Mobile developper</span>
-	    				</div>
-    				</div>
-    			</div>
-    		</div>
-    	</div>
-    </section>
+      <!-- Project Card -->
+      <div class="relative group rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-500 bg-white">
+        <img src="images/logo-text.png" alt="MedSen" class="w-full h-64 object-cover transform group-hover:scale-110 transition duration-500">
+        <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+          <div class="text-center text-white">
+            <h3 class="text-xl font-bold text-white">MedSen &amp; Site Web</h3>
+            <p class="text-sm">Web & Mobile Developer</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Card -->
+      <div class="relative group rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-500 bg-white">
+        <img src="images/tektegui.png" alt="Tek-Tegui" class="w-full h-64 object-cover transform group-hover:scale-110 transition duration-500">
+        <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+          <div class="text-center text-white">
+            <h3 class="text-xl font-bold text-white">Tek-Tegui &amp; Team-X Group</h3>
+            <p class="text-sm">Mobile Developer</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Card -->
+      <div class="relative group rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-500 bg-white">
+        <img src="images/logidoo.png" alt="Logidoo" class="w-full h-64 object-cover transform group-hover:scale-110 transition duration-500">
+        <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+          <div class="text-center text-white">
+            <h3 class="text-xl font-bold text-white">Logidoo &amp; Team-X Group</h3>
+            <p class="text-sm">Mobile Developer</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
 
     <section class="ftco-section ftco-hireme img">
     	<div class="overlay"></div>
