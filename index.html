@@ -74,11 +74,8 @@
 				 	<span class="subheading" data-i18n="hero.subheading">Hey! I am</span>
 	 					<h1 data-i18n="hero.name">Papa Cheikh GNINGUE</h1>
 	 					<h2 data-i18n="hero.im">I'm a 
-												 <span
-													 class="txt-rotate"
-													 data-period="2000"
-													 data-rotate-key="hero.rotate">
-											  </h2>
+	 						<span class="txt-rotate" data-period="2000" data-rotate-key="hero.rotate"></span>
+	 					</h2>
 							</div>
             </div>
           </div>
@@ -413,9 +410,22 @@
 						        </div>
 						        <!-- END -->
 						      </div>
-						    </div>
-					  	</div>
-					  	<div class="row">
+							</div>
+						</div>
+						<div class="row mb-4">
+							<div class="col-12">
+								<!-- Soft skills redesigned as badges/chips. Keep semantic list for accessibility. -->
+								<ul class="non-tech-skills list-unstyled d-flex flex-wrap" aria-label="Soft skills list">
+									<li class="skill-badge" data-i18n="skills.non_tech.teamwork" role="listitem">Travail en équipe</li>
+									<li class="skill-badge" data-i18n="skills.non_tech.problem_solving" role="listitem">Résolution de problèmes</li>
+									<li class="skill-badge" data-i18n="skills.non_tech.communication" role="listitem">Communication</li>
+									<li class="skill-badge" data-i18n="skills.non_tech.autonomy" role="listitem">Autonomie, adaptabilité</li>
+									<li class="skill-badge" data-i18n="skills.non_tech.analysis" role="listitem">Esprit d'analyse</li>
+									<li class="skill-badge" data-i18n="skills.non_tech.leadership" role="listitem">Leadership, Agile/Scrum</li>
+								</ul>
+							</div>
+						</div>
+						<div class="row">
 								<div class="col-md-6 animate-box">
 									<div class="progress-wrap ftco-animate">
 										<h3>HTML5</h3>
@@ -825,16 +835,24 @@
 						'hero.name': 'Papa Cheikh GNINGUE',
 						'hero.im': "I'm a",
 						'hero.rotate': [
-							'Software Engineer 💻.',
-							'Fullstack developer 👨🏾‍💻.',
-							'Web developer 🌍.',
-							'Mobile developer 📱.',
-							'Design integrator.'
+								'Software Engineer 💻.',
+								'MSc1 at EPSI Lille',
+								'Fullstack developer 👨🏾‍💻.',
+								'Web developer 🌍.',
+								'Mobile developer 📱.',
+								'Design integrator.'
 						],
 						'about.big': 'About',
 						'about.title': 'About Me',
 						'about.paragraph': 'Engineer in Software Engineering and Information Systems at the École Supérieure Polytechnique (ESP) of Dakar, specialized in web & mobile development, as well as in design and security testing.',
 						'about.soft_skills': 'Recognized for my team spirit, rigor, autonomy and adaptability, I put my skills at the service of innovative projects.',
+						// non-technical skills (for Skills section)
+						'skills.non_tech.teamwork': 'Teamwork',
+						'skills.non_tech.problem_solving': 'Problem solving',
+						'skills.non_tech.communication': 'Communication',
+						'skills.non_tech.autonomy': 'Autonomy, adaptability',
+						'skills.non_tech.analysis': 'Analytical thinking',
+						'skills.non_tech.leadership': 'Leadership, Agile/Scrum',
 						'about.education': 'Currently in MSc1 at EPSI Lille, I seek to apply my skills by contributing to innovative full-stack development and digital transformation projects.',
 						'about.name_label': 'Name:',
 						'about.name_value': 'Papa Cheikh GNINGUE',
@@ -869,16 +887,24 @@
 						'hero.name': 'Papa Cheikh GNINGUE',
 						'hero.im': 'Je suis',
 						'hero.rotate': [
-							'Ingénieur logiciel 💻.',
-							'Développeur fullstack 👨🏾‍💻.',
-							'Développeur web 🌍.',
-							'Développeur mobile 📱.',
-							'Intégrateur/Designer.'
+								'Ingénieur logiciel 💻.',
+								'MSc1 à EPSI Lille',
+								'Développeur fullstack 👨🏾‍💻.',
+								'Développeur web 🌍.',
+								'Développeur mobile 📱.',
+								'Intégrateur/Designer.'
 						],
 						'about.big': 'À propos',
 						'about.title': 'À propos de moi',
 						'about.paragraph': "Ingénieur en Génie Logiciel et Systèmes d'Information à l'École Supérieure Polytechnique (ESP) de Dakar, spécialisé dans le développement web & mobile, ainsi que dans le design et les tests de sécurité.",
 						'about.soft_skills': 'Reconnu pour mon esprit d’équipe, ma rigueur, mon autonomie et ma capacité d’adaptation, je recherche un stage de 4 à 6 mois pour mettre mes compétences au service de projets innovants.',
+						// compétences non-techniques (section Compétences)
+						'skills.non_tech.teamwork': 'Travail en équipe',
+						'skills.non_tech.problem_solving': 'Résolution de problèmes',
+						'skills.non_tech.communication': 'Communication',
+						'skills.non_tech.autonomy': 'Autonomie, adaptabilité',
+						'skills.non_tech.analysis': 'Esprit d\'analyse',
+						'skills.non_tech.leadership': 'Leadership, Agile/Scrum',
 						'about.education': 'Actuellement en MSc1 à l’EPSI Lille, je cherche à mettre mes compétences en pratique pour contribuer à des projets innovants en développement full-stack et transformation digitale.',
 						'about.soft_skills': 'Reconnu pour mon esprit d’équipe, ma rigueur, mon autonomie et ma capacité d’adaptation, je mets mes compétences au service de projets innovants.',
 						'about.name_label': 'Nom :',
@@ -954,9 +980,23 @@
 					translations.fr['exp.fleur.p'] = 'Développement d’un CMS pour la relation client.';
 
 				function setText(el, text){
+					// If element contains a rotating span, don't clobber it — update/insert text node before it.
 					if(el.tagName.toLowerCase() === 'a'){
 						el.textContent = text;
 						el.setAttribute('aria-label', el.getAttribute('aria-label') || text);
+						return;
+					}
+					var rotate = el.querySelector && el.querySelector('.txt-rotate');
+					if(rotate){
+						// find node before rotate span
+						var nodes = Array.from(el.childNodes);
+						var idx = nodes.indexOf(rotate);
+						var txtNode = (idx>0 ? nodes[idx-1] : null);
+						if(txtNode && txtNode.nodeType === Node.TEXT_NODE){
+							txtNode.nodeValue = (text || '') + ' ';
+						} else {
+							el.insertBefore(document.createTextNode((text || '') + ' '), rotate);
+						}
 					} else {
 						el.textContent = text;
 					}
@@ -979,14 +1019,30 @@
 						if(val !== undefined) el.setAttribute('placeholder', val);
 					});
 
-					// hero rotate: elements with data-rotate-key attribute
+					// hero rotate: ensure the txt-rotate span exists, then update elements with data-rotate-key
+					(function ensureRotateSpan(){
+						try{
+							const heroHeading = document.querySelector('h2[data-i18n="hero.im"]');
+							if(heroHeading && !heroHeading.querySelector('.txt-rotate')){
+								const span = document.createElement('span');
+								span.className = 'txt-rotate';
+								span.setAttribute('data-period', '2000');
+								span.setAttribute('data-rotate-key', 'hero.rotate');
+								heroHeading.appendChild(span);
+							}
+						}catch(e){/* noop */}
+					})();
+
 					document.querySelectorAll('[data-rotate-key]').forEach(el=>{
 						const key = el.getAttribute('data-rotate-key');
 						const arr = translations[lang][key];
 						if(Array.isArray(arr)){
-							// mettre à jour l'attribut data-rotate avec le tableau en string
+							// update data-rotate attribute
 							el.setAttribute('data-rotate', JSON.stringify(arr));
-							// si un script de rotation existe (ex: txt-rotate), on peut mettre à jour son contenu
+							// set first visible text synchronously if possible
+							try{ if(el.querySelector && el.querySelector('.wrap')) el.querySelector('.wrap').textContent = arr[0] || ''; }
+							catch(e){}
+							// if a rotation script exists, reset it
 							try{
 								if(window.TxtRotate && typeof window.TxtRotate.reset === 'function'){
 									window.TxtRotate.reset(el, arr);

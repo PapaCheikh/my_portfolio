@@ -289,61 +289,122 @@
 
 
 
+// Improved TxtRotate: supports destroy/reset and Unicode-aware grapheme handling
 var TxtRotate = function(el, toRotate, period) {
-  this.toRotate = toRotate;
-  this.el = el;
-  this.loopNum = 0;
-  this.period = parseInt(period, 10) || 2000;
-  this.txt = '';
-  this.tick();
-  this.isDeleting = false;
+	this.toRotate = Array.isArray(toRotate) ? toRotate : (toRotate ? [toRotate] : []);
+	this.el = el;
+	this.loopNum = 0;
+	this.period = parseInt(period, 10) || 2000;
+	this.txt = '';
+	this.isDeleting = false;
+	this.timeout = null;
+	this.stopped = false;
+	// attach instance for external control
+	try{ el._txtRotateInstance = this; }catch(e){}
+	this.tick();
+};
+
+// Grapheme splitter: prefer Intl.Segmenter when available
+function splitGraphemes(str){
+	if(!str) return [];
+	try{
+		if(typeof Intl !== 'undefined' && Intl.Segmenter){
+			return Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(str), s => s.segment);
+		}
+	}catch(e){}
+	return Array.from(str);
+}
+
+TxtRotate.prototype.destroy = function(){
+	if(this.timeout) clearTimeout(this.timeout);
+	this.timeout = null;
+	this.stopped = true;
+	try{ if(this.el && this.el._txtRotateInstance === this) delete this.el._txtRotateInstance; }catch(e){}
 };
 
 TxtRotate.prototype.tick = function() {
-  var i = this.loopNum % this.toRotate.length;
-  var fullTxt = this.toRotate[i];
+	if(this.stopped) return;
+	var i = this.loopNum % Math.max(1, this.toRotate.length);
+	var fullTxt = this.toRotate[i] || '';
 
-  if (this.isDeleting) {
-    this.txt = fullTxt.substring(0, this.txt.length - 1);
-  } else {
-    this.txt = fullTxt.substring(0, this.txt.length + 1);
-  }
+	var currentG = splitGraphemes(this.txt);
+	var fullG = splitGraphemes(fullTxt);
 
-  this.el.innerHTML = '<span class="wrap">'+this.txt+'</span>';
+	if (this.isDeleting) {
+		// remove one grapheme
+		var next = Math.max(0, currentG.length - 1);
+		this.txt = fullG.slice(0, next).join('');
+	} else {
+		var next = Math.min(fullG.length, currentG.length + 1);
+		this.txt = fullG.slice(0, next).join('');
+	}
 
-  var that = this;
-  var delta = 300 - Math.random() * 100;
+	// update DOM: if there's a .wrap element keep it and update its textContent to avoid clobbering
+	var wrap = this.el.querySelector && this.el.querySelector('.wrap');
+	if(wrap){
+		wrap.textContent = this.txt;
+	} else {
+		this.el.innerHTML = '<span class="wrap">'+this.txt+'</span>';
+	}
 
-  if (this.isDeleting) { delta /= 2; }
+	var that = this;
+	var delta = 120 - Math.random() * 50;
+	if (this.isDeleting) { delta = delta / 2; }
 
-  if (!this.isDeleting && this.txt === fullTxt) {
-    delta = this.period;
-    this.isDeleting = true;
-  } else if (this.isDeleting && this.txt === '') {
-    this.isDeleting = false;
-    this.loopNum++;
-    delta = 500;
-  }
+	if (!this.isDeleting && this.txt === fullTxt) {
+		// pause at full text
+		delta = this.period;
+		this.isDeleting = true;
+	} else if (this.isDeleting && this.txt === '') {
+		this.isDeleting = false;
+		this.loopNum++;
+		delta = 500;
+	}
 
-  setTimeout(function() {
-    that.tick();
-  }, delta);
+	this.timeout = setTimeout(function() { that.tick(); }, delta);
+};
+
+// Global reset helper to safely replace running instances
+window.TxtRotate = window.TxtRotate || {};
+window.TxtRotate.reset = function(el, arr){
+	try{
+		if(!el) return;
+		if(el._txtRotateInstance && typeof el._txtRotateInstance.destroy === 'function'){
+			el._txtRotateInstance.destroy();
+		}
+		if(Array.isArray(arr) && arr.length){
+			// set first visible text synchronously
+			el.innerHTML = '<span class="wrap">'+arr[0]+'</span>';
+			var period = el.getAttribute('data-period');
+			new TxtRotate(el, arr, period);
+		} else {
+			// clear
+			if(el.querySelector && el.querySelector('.wrap')) el.querySelector('.wrap').textContent = '';
+		}
+	}catch(e){/* noop */}
 };
 
 window.onload = function() {
-  var elements = document.getElementsByClassName('txt-rotate');
-  for (var i=0; i<elements.length; i++) {
-    var toRotate = elements[i].getAttribute('data-rotate');
-    var period = elements[i].getAttribute('data-period');
-    if (toRotate) {
-      new TxtRotate(elements[i], JSON.parse(toRotate), period);
-    }
-  }
-  // INJECT CSS
-  var css = document.createElement("style");
-  css.type = "text/css";
-  css.innerHTML = ".txt-rotate > .wrap { border-right: 0.08em solid #666 }";
-  document.body.appendChild(css);
+	var elements = document.getElementsByClassName('txt-rotate');
+	for (var i=0; i<elements.length; i++) {
+		try{
+			var toRotate = elements[i].getAttribute('data-rotate');
+			var period = elements[i].getAttribute('data-period');
+			if (toRotate) {
+				var arr = JSON.parse(toRotate);
+				if(window.TxtRotate && typeof window.TxtRotate.reset === 'function'){
+					window.TxtRotate.reset(elements[i], arr);
+				} else {
+					new TxtRotate(elements[i], arr, period);
+				}
+			}
+		}catch(e){/* noop */}
+	}
+	// INJECT CSS (ensure visible and inherit color)
+	var css = document.createElement("style");
+	css.type = "text/css";
+	css.innerHTML = ".txt-rotate{ color:inherit; } .txt-rotate > .wrap { border-right: 0.08em solid currentColor; color: inherit; }";
+	document.body.appendChild(css);
 };
 
 

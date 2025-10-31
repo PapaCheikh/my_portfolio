@@ -9672,3 +9672,38 @@ textarea.form-control {
   100% {
     stroke-dasharray: 89, 200;
     stroke-dashoffset: -136px; } }
+
+/* Ensure rotating hero text inherits color and shows caret */
+.txt-rotate{ color: inherit; }
+.txt-rotate > .wrap { border-right: 0.08em solid currentColor; color: inherit; }
+
+/* Soft-skills badges */
+.non-tech-skills{ list-style:none; padding:0; margin:0; gap:.5rem; display:flex; flex-wrap:wrap; }
+.non-tech-skills .skill-badge{
+  display:inline-flex;
+  align-items:center;
+  background: #f1f5f9; /* light slate */
+  color: #0f172a; /* slate-900 */
+  padding: .45rem .9rem;
+  border-radius: 999px;
+  margin-right: .5rem;
+  margin-bottom: .5rem;
+  font-weight:600;
+  font-size: .95rem;
+  box-shadow: 0 4px 10px rgba(2,6,23,0.06);
+  transition: transform .15s ease, box-shadow .15s ease, background .12s ease;
+  border: 1px solid rgba(2,6,23,0.04);
+}
+.non-tech-skills .skill-badge:hover,
+.non-tech-skills .skill-badge:focus{
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(2,6,23,0.12);
+  background: #e6eef8;
+  outline: none;
+}
+.non-tech-skills .skill-badge[aria-pressed="true"]{
+  background:#dbeafe;
+}
+@media (max-width: 576px){
+  .non-tech-skills .skill-badge{ font-size: .9rem; padding: .4rem .7rem; }
+}
