@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+	<head>
+		<script>
+			// Set document language as early as possible to avoid browser translation popups
+			(function(){
+				try{
+					var stored = localStorage.getItem('pcg_lang');
+					var lang = stored || (navigator.language || navigator.userLanguage || 'en').slice(0,2);
+					if(!['en','fr'].includes(lang)) lang = 'en';
+					document.documentElement.lang = lang;
+				}catch(e){
+					// Handle errors when accessing localStorage or setting document language.
+					// Log the error so it can be diagnosed while avoiding uncaught exceptions.
+					if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+						console.warn('Failed to initialize language from localStorage or navigator:', e);
+					}
+				}
+			})();
+		</script>
     <title>PCG - Portfolio</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -53,7 +70,6 @@
 			  <li class="nav-item"><a href="#resume-section" class="nav-link"><span data-i18n="nav.resume">Resume</span></a></li>
 			  <li class="nav-item"><a href="#services-section" class="nav-link"><span data-i18n="nav.services">Services</span></a></li>
 			  <li class="nav-item"><a href="#projects-section" class="nav-link"><span data-i18n="nav.projects">Projects</span></a></li>
-	          <!-- <li class="nav-item"><a href="#blog-section" class="nav-link"><span>My Blog</span></a></li> -->
 	          <li class="nav-item"><a href="#contact-section" class="nav-link"><span>Contact</span></a></li>
 			  <li class="nav-item">
 				<select id="lang-select" class="px-2 rounded nav-link bg-white text-gray-700">
@@ -107,7 +123,7 @@
  				Dakar, I specialized in web & mobile development, as well as in the design and
  				security tests.</p>
             	    <!-- contact list hidden -->
-            	    <p class="mt-2" data-i18n="about.education">Actuellement en MSc1 à l’EPSI Lille, je cherche à mettre mes compétences en pratique pour contribuer à des projets innovants en développement full-stack et transformation digitale.</p>
+            	    <p class="mt-2" data-i18n="about.education">Actuellement en MSc1 à l’EPSI, je cherche à mettre mes compétences en pratique pour contribuer à des projets innovants en développement full-stack et transformation digitale.</p>
 	 			 	<p class="mt-3" data-i18n="about.soft_skills">Reconnu pour mon esprit d’équipe, ma rigueur, mon autonomie et ma capacité d’adaptation, je mets mes compétences au service de projets innovants.</p>
             	
 		          </div>
@@ -118,7 +134,10 @@
 	                <span class="number" data-number="120">0</span>
 	                <span>Project complete</span>
                 </p> -->
-                <!-- <p><a href="#!" class="btn btn-primary py-3 px-3">Download CV</a></p> -->
+					<p>
+					  <a href="assets/CV_Papa_Cheikh_GNINGUE.pdf" class="btn btn-primary py-3 px-3 mr-2" download="CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener" data-i18n="about.download_cv">Download CV</a>
+					  <a href="assets/CV_Papa_Cheikh_GNINGUE.pdf" class="btn btn-outline-secondary py-3 px-3" target="_blank" rel="noopener" data-i18n="about.view_cv">View CV</a>
+					</p>
               </div>
 	          </div>
 	        </div>
@@ -220,10 +239,10 @@
 								<span class="flaticon-ideas"></span>
 							</div>
 							<div class="text pl-3">
-								<span class="date">2025 - En cours</span>
-								<h2>MSc1 Informatique & Cybersécurité</h2>
-								<span class="position">EPSI Lille (École d’ingénierie informatique)</span>
-								<p>Formation en alternance – développement, sécurité et gestion de projets IT</p>
+								<span class="date" data-i18n="edu.msc1.date">En cours</span>
+								<h2 data-i18n="edu.msc1.title">MSc1 Expert Informatique & Systèmes d'Information</h2>
+								<span class="position" data-i18n="edu.msc1.institution">EPSI</span>
+								<p data-i18n="edu.msc1.p">Formation en alternance – développement, sécurité et gestion de projets IT</p>
 							</div>
 						</div>
 
@@ -232,10 +251,10 @@
 								<span class="flaticon-ideas"></span>
 							</div>
 							<div class="text pl-3">
-								<span class="date">2024</span>
-								<h2>INGÉNIEUR EN GÉNIE LOGICIEL ET SYSTÈMES D’INFORMATION</h2>
-								<span class="position">École Supérieure Polytechnique (ESP) Dakar</span>
-								<p>Master</p>
+								<span class="date" data-i18n="edu.engineer.date">2024</span>
+								<h2 data-i18n="edu.engineer.title">INGÉNIEUR EN GÉNIE LOGICIEL ET SYSTÈMES D’INFORMATION</h2>
+								<span class="position" data-i18n="edu.engineer.school">École Supérieure Polytechnique (ESP) Dakar</span>
+								<p data-i18n="edu.engineer.p">Master</p>
 							</div>
 						</div>
 
@@ -244,10 +263,10 @@
 								<span class="flaticon-ideas"></span>
 							</div>
 							<div class="text pl-3">
-								<span class="date">2021</span>
-								<h2>LICENCE PROFESSIONNELLE</h2>
-								<span class="position">École Supérieure Polytechnique (ESP) Dakar</span>
-								<p>Licence 3</p>
+								<span class="date" data-i18n="edu.licence.date">2021</span>
+								<h2 data-i18n="edu.licence.title">LICENCE PROFESSIONNELLE</h2>
+								<span class="position" data-i18n="edu.licence.school">École Supérieure Polytechnique (ESP) Dakar</span>
+								<p data-i18n="edu.licence.p">Licence 3</p>
 							</div>
 						</div>
 
@@ -256,10 +275,10 @@
 								<span class="flaticon-ideas"></span>
 							</div>
 							<div class="text pl-3">
-								<span class="date">2020</span>
-								<h2>DIPLÔME SUPÉRIEUR DE TECHNOLOGIE</h2>
-								<span class="position">École Supérieure Polytechnique (ESP) Dakar</span>
-								<p>Licence 2</p>
+								<span class="date" data-i18n="edu.dst.date">2020</span>
+								<h2 data-i18n="edu.dst.title">DIPLÔME SUPÉRIEUR DE TECHNOLOGIE</h2>
+								<span class="position" data-i18n="edu.dst.school">École Supérieure Polytechnique (ESP) Dakar</span>
+								<p data-i18n="edu.dst.p">Licence 2</p>
 							</div>
 						</div>
 
@@ -268,10 +287,10 @@
 								<span class="flaticon-ideas"></span>
 							</div>
 							<div class="text pl-3">
-								<span class="date">2018</span>
-								<h2>BACCALAURÉAT SCIENTIFIQUE</h2>
-								<span class="position">Lycée d’Enseignement Général (LEG) de Diourbel</span>
-								<p>Terminale</p>
+								<span class="date" data-i18n="edu.bacc.date">2018</span>
+								<h2 data-i18n="edu.bacc.title">BACCALAURÉAT SCIENTIFIQUE</h2>
+								<span class="position" data-i18n="edu.bacc.school">Lycée d’Enseignement Général (LEG) de Diourbel</span>
+								<p data-i18n="edu.bacc.p">Terminale</p>
 							</div>
 						</div>
 					</div>
@@ -853,7 +872,7 @@
 						'hero.im': "I'm a",
 						'hero.rotate': [
 								'Software Engineer 💻.',
-								'MSc1 at EPSI Lille',
+								'MSc1 at EPSI',
 								'Fullstack developer 👨🏾‍💻.',
 								'Web developer 🌍.',
 								'Mobile developer 📱.',
@@ -870,7 +889,7 @@
 						'skills.non_tech.autonomy': 'Autonomy, adaptability',
 						'skills.non_tech.analysis': 'Analytical thinking',
 						'skills.non_tech.leadership': 'Leadership, Agile/Scrum',
-						'about.education': 'Currently in MSc1 at EPSI Lille, I seek to apply my skills by contributing to innovative full-stack development and digital transformation projects.',
+						'about.education': 'Currently in MSc1 at EPSI, I seek to apply my skills by contributing to innovative full-stack development and digital transformation projects.',
 						'about.name_label': 'Name:',
 						'about.name_value': 'Papa Cheikh GNINGUE',
 						'about.address_label': 'Address:',
@@ -905,7 +924,7 @@
 						'hero.im': 'Je suis',
 						'hero.rotate': [
 								'Ingénieur logiciel 💻.',
-								'MSc1 à EPSI Lille',
+								'MSc1 à EPSI',
 								'Développeur fullstack 👨🏾‍💻.',
 								'Développeur web 🌍.',
 								'Développeur mobile 📱.',
@@ -922,7 +941,7 @@
 						'skills.non_tech.autonomy': 'Autonomie, adaptabilité',
 						'skills.non_tech.analysis': 'Esprit d\'analyse',
 						'skills.non_tech.leadership': 'Leadership, Agile/Scrum',
-						'about.education': 'Actuellement en MSc1 à l’EPSI Lille, je cherche à mettre mes compétences en pratique pour contribuer à des projets innovants en développement full-stack et transformation digitale.',
+						'about.education': 'Actuellement en MSc1 à l’EPSI, je cherche à mettre mes compétences en pratique pour contribuer à des projets innovants en développement full-stack et transformation digitale.',
 						'about.soft_skills': 'Reconnu pour mon esprit d’équipe, ma rigueur, mon autonomie et ma capacité d’adaptation, je mets mes compétences au service de projets innovants.',
 						'about.name_label': 'Nom :',
 						'about.name_value': 'Papa Cheikh GNINGUE',
@@ -944,6 +963,8 @@
 						'form.email_placeholder': 'Votre email',
 						'form.subject_placeholder': 'Sujet',
 						'form.message_placeholder': 'Message',
+						'about.download_cv': 'Download CV',
+						'about.view_cv': 'View CV',
 						'footer.about': "Ingénieur en Génie Logiciel et Systèmes d'Information à l'École Supérieure Polytechnique (ESP) de Dakar, spécialisé dans le développement web & mobile, ainsi que dans le design et les tests de sécurité.",
 						'footer.copyright': 'Conçu par Papa Cheikh GNINGUE'
 					}
@@ -1019,6 +1040,62 @@
 						translations.fr['exp.fleur.title'] = 'Développeur Full Stack';
 						translations.fr['exp.fleur.company'] = 'Hôtel Fleur De Lys Dakar';
 						translations.fr['exp.fleur.p'] = 'CRM client: Gestion des réservations et fidélisation. Réduction de 50 % du temps de suivi client.';
+						translations.fr['about.view_cv'] = 'Voir le CV';
+
+						// CV download label
+						translations.fr['about.download_cv'] = 'Télécharger le CV';
+
+						// Education translations (EN)
+						translations.en['edu.msc1.date'] = 'Ongoing';
+						translations.en['edu.msc1.title'] = "MSc1 Expert in Computer Science & Information Systems";
+						translations.en['edu.msc1.institution'] = 'EPSI';
+						translations.en['edu.msc1.p'] = 'Apprenticeship program – development, security and IT project management.';
+
+						translations.en['edu.engineer.date'] = '2024';
+						translations.en['edu.engineer.title'] = 'Engineer in Software Engineering and Information Systems';
+						translations.en['edu.engineer.school'] = 'Ecole Supérieure Polytechnique (ESP) Dakar';
+						translations.en['edu.engineer.p'] = 'Master';
+
+						translations.en['edu.licence.date'] = '2021';
+						translations.en['edu.licence.title'] = 'Professional Bachelor';
+						translations.en['edu.licence.school'] = 'Ecole Supérieure Polytechnique (ESP) Dakar';
+						translations.en['edu.licence.p'] = 'Bachelor level 3';
+
+						translations.en['edu.dst.date'] = '2020';
+						translations.en['edu.dst.title'] = 'Higher Technician Diploma';
+						translations.en['edu.dst.school'] = 'Ecole Supérieure Polytechnique (ESP) Dakar';
+						translations.en['edu.dst.p'] = 'Bachelor level 2';
+
+						translations.en['edu.bacc.date'] = '2018';
+						translations.en['edu.bacc.title'] = 'Scientific Baccalaureate';
+						translations.en['edu.bacc.school'] = 'Lycée d’Enseignement Général (LEG) de Diourbel';
+						translations.en['edu.bacc.p'] = 'Final year of secondary school';
+
+						// Education translations (FR)
+						translations.fr['edu.msc1.date'] = 'En cours';
+						translations.fr['edu.msc1.title'] = "MSc1 Expert Informatique & Systèmes d'Information";
+						translations.fr['edu.msc1.institution'] = 'EPSI';
+						translations.fr['edu.msc1.p'] = 'Formation en alternance – développement, sécurité et gestion de projets IT.';
+
+						translations.fr['edu.engineer.date'] = '2024';
+						translations.fr['edu.engineer.title'] = 'INGÉNIEUR EN GÉNIE LOGICIEL ET SYSTÈMES D’INFORMATION';
+						translations.fr['edu.engineer.school'] = 'École Supérieure Polytechnique (ESP) Dakar';
+						translations.fr['edu.engineer.p'] = 'Master';
+
+						translations.fr['edu.licence.date'] = '2021';
+						translations.fr['edu.licence.title'] = 'LICENCE PROFESSIONNELLE';
+						translations.fr['edu.licence.school'] = 'École Supérieure Polytechnique (ESP) Dakar';
+						translations.fr['edu.licence.p'] = 'Licence 3';
+
+						translations.fr['edu.dst.date'] = '2020';
+						translations.fr['edu.dst.title'] = 'DIPLÔME SUPÉRIEUR DE TECHNOLOGIE';
+						translations.fr['edu.dst.school'] = 'École Supérieure Polytechnique (ESP) Dakar';
+						translations.fr['edu.dst.p'] = 'Licence 2';
+
+						translations.fr['edu.bacc.date'] = '2018';
+						translations.fr['edu.bacc.title'] = 'BACCALAURÉAT SCIENTIFIQUE';
+						translations.fr['edu.bacc.school'] = 'Lycée d’Enseignement Général (LEG) de Diourbel';
+						translations.fr['edu.bacc.p'] = 'Terminale';
 
 				function setText(el, text){
 					// If element contains a rotating span, don't clobber it — update/insert text node before it.
@@ -1045,6 +1122,8 @@
 
 				function applyTranslations(lang){
 					if(!translations[lang]) lang = 'en';
+					// set document language for accessibility and correct language reporting
+					try{ document.documentElement.lang = lang; } catch(e){ /* noop */ }
 
 					// text content
 					document.querySelectorAll('[data-i18n]').forEach(el=>{
