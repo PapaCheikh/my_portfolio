@@ -299,6 +299,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   travelTo(zone: IslandZone): void {
     this.hasStarted = true;
+    this.visitedZones.add(zone.id);
+    this.interactionMessage = `${zone.label} visité. Explore le terminal et récupère son fragment lumineux.`;
     this.activeZone = zone;
     if (this.player) {
       this.player.position.set(zone.position.x + 2.2, 2.12, zone.position.z + 2.2);
