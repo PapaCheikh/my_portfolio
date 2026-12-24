@@ -106,19 +106,57 @@ interface DataCore {
             <p class="terminal-description">{{ interior.description }}</p>
             @switch (interior.id) {
               @case ('home') {
-                <div class="terminal-grid"><article><b>01 / PROFIL</b><span>Développeur full-stack orienté conception et réalisation de produits numériques.</span></article><article><b>02 / APPROCHE</b><span>Du frontend à l’API, avec une attention portée à l’expérience utilisateur et à la qualité du code.</span></article></div>
+                <div class="terminal-grid">
+                  <article><b>PROFIL</b><span>Ingénieur en Génie logiciel et Systèmes d’information, spécialisé en développement web et mobile, conception logicielle et tests de sécurité.</span></article>
+                  <article><b>LOCALISATION</b><span>France</span></article>
+                  <article><b>SPÉCIALITÉS</b><span>Développement full-stack · Applications web et mobiles · Intégration d’API · Architecture frontend</span></article>
+                  <article><b>CV</b><a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Ouvrir mon CV PDF ↗</a></article>
+                </div>
               }
               @case ('projects') {
-                <div class="terminal-grid"><article><b>LOGIKA</b><span>Plateforme d’archivage</span></article><article><b>MEDSEN</b><span>Projet e-santé autour de l’interopérabilité IHE</span></article><article><b>TEK-TEGUI</b><span>Application mobile</span></article><article><b>LOGIDOO</b><span>Projet mobile</span></article></div>
+                <div class="terminal-grid">
+                  <article><b>LOGIKA · TEAM-X GROUP</b><span>Plateforme de suivi de colis aériens et maritimes avec notifications en temps réel sur l’avancement des expéditions.</span><small>Rôle : développement web et mobile.</small></article>
+                  <article><b>MEDSEN</b><span>Plateforme e-santé basée sur les standards IHE pour faciliter l’échange de données médicales entre hôpitaux, au niveau national et international.</span><small>Rôle : développement frontend. Angular · Angular Material · Spring Boot · Keycloak.</small></article>
+                  <article><b>TEK-TEGUI</b><span>Application mobile développée chez Team-X Group et connectée à des API REST.</span><small>Flutter · Dart · API REST.</small></article>
+                  <article><b>LOGIDOO</b><span>Application mobile connectée à des API REST, réalisée dans le cadre de l’expérience chez Team-X Group.</span><small>Flutter · Dart · API REST.</small></article>
+                </div>
+                <p class="terminal-note">Descriptions reprises de mon portfolio précédent. Aucun lien de démonstration n’est ajouté lorsqu’il n’est pas disponible dans la source.</p>
               }
               @case ('tech') {
-                <div class="terminal-grid"><article><b>FRONTEND</b><span>Angular · TypeScript · JavaScript</span></article><article><b>BACKEND</b><span>Java · Spring Boot · NestJS</span></article><article><b>MOBILE & DATA</b><span>Flutter · MySQL</span></article></div>
+                <div class="terminal-grid">
+                  <article><b>FRONTEND</b><span>Angular · Angular Material · TypeScript · JavaScript · Tailwind CSS · RxJS</span></article>
+                  <article><b>BACKEND & API</b><span>Java · Spring Boot · NestJS · API REST</span></article>
+                  <article><b>MOBILE</b><span>Flutter · Dart</span></article>
+                  <article><b>DATA & AUTH</b><span>MySQL · Keycloak</span></article>
+                  <article><b>OUTILS & DELIVERY</b><span>Git · GitHub · Bitbucket · Docker · Jenkins</span></article>
+                </div>
               }
               @case ('journey') {
-                <div class="terminal-timeline"><p><b>2025 — aujourd’hui</b><span>PublishMark</span></p><p><b>2024 — 2025</b><span>MEDSEN</span></p><p><b>2023 — 2024</b><span>Team-X Group</span></p><p><b>Formation</b><span>EPSI · ESP Dakar</span></p></div>
+                <h3 class="terminal-section-title">Expériences professionnelles</h3>
+                <div class="terminal-timeline">
+                  <p><b>Déc. 2025 – janv. 2026 · PublishMark</b><span>Développeur full-stack. Plateforme mettant en relation des créateurs de contenu vidéo et des entreprises. Angular · Tailwind CSS · Docker · Jenkins.</span></p>
+                  <p><b>Févr. 2024 – oct. 2025 · MEDSEN</b><span>Développeur front-end. Plateforme e-santé IHE d’échange de données médicales. Angular · Angular Material · Tailwind CSS · Spring Boot · Keycloak. Le portfolio mentionne une amélioration de 25 % des délais de livraison grâce à la gestion des sprints.</span></p>
+                  <p><b>Févr. 2023 – févr. 2024 · Team-X Group</b><span>Développeur web et mobile. Développement de Logika, Tekk-Tegui et Logidoo. Angular · Flutter · Dart · NestJS · Keycloak.</span></p>
+                  <p><b>Juil. 2021 – oct. 2021 · Hôtel Fleur de Lys Dakar</b><span>Développeur logiciel. Développement d’un CMS / outil de gestion de la relation client.</span></p>
+                  <p><b>Juil. 2019 – janv. 2020 · ESP Dakar</b><span>Développeur Moodle. Étude de vulnérabilités et développement d’une plateforme e-learning, adoptée par plus de 300 étudiants selon le portfolio.</span></p>
+                </div>
+                <h3 class="terminal-section-title">Formations</h3>
+                <div class="terminal-grid">
+                  <article><b>EN COURS · EPSI</b><span>MSc1 Expert Informatique & Systèmes d’Information. Formation en alternance : développement, sécurité et gestion de projets IT.</span></article>
+                  <article><b>2024 · ESP DAKAR</b><span>Diplôme d’ingénieur en Génie logiciel et Systèmes d’information.</span></article>
+                  <article><b>2021 · ESP DAKAR</b><span>Licence professionnelle · Licence 3.</span></article>
+                </div>
+                <p class="terminal-note">Périodes et intitulés repris du portfolio précédent. La source contient deux indications différentes pour la période PublishMark ; j’affiche ici la période de la traduction française.</p>
               }
               @case ('contact') {
-                <div class="terminal-grid"><article><b>EMAIL</b><a href="mailto:gningue.cheikh98@gmail.com">gningue.cheikh98@gmail.com ↗</a></article><article><b>GITHUB</b><a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">github.com/PapaCheikh ↗</a></article><article><b>CV</b><a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter le CV ↗</a></article></div>
+                <div class="terminal-grid">
+                  <article><b>EMAIL PRINCIPAL</b><a href="mailto:gningue.cheikh98@gmail.com">gningue.cheikh98@gmail.com ↗</a></article>
+                  <article><b>EMAIL SECONDAIRE</b><a href="mailto:papacheikhgningue@esp.sn">papacheikhgningue@esp.sn ↗</a></article>
+                  <article><b>GITHUB</b><a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">github.com/PapaCheikh ↗</a></article>
+                  <article><b>PORTFOLIO ACTUEL</b><a href="https://papacheikh.vercel.app/" target="_blank" rel="noopener noreferrer">papacheikh.vercel.app ↗</a></article>
+                  <article><b>CV</b><a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter / télécharger le CV ↗</a></article>
+                </div>
+                <p class="terminal-note">Les deux adresses email sont présentes dans l’ancien portfolio. Gmail apparaît dans les sections À propos et pied de page ; l’adresse ESP apparaît dans le bloc Contact.</p>
               }
             }
             <div class="terminal-footer"><span>DATA CORE {{ collectedData.size }} / 05</span><button type="button" (click)="interiorZone = null">Retour à l’île</button></div>
@@ -197,7 +235,7 @@ interface DataCore {
     .crosshair { position:absolute; z-index:1; top:50%; left:50%; color:#b8f5ee88; font-size:16px; pointer-events:none; opacity:.5; }
     .enter-zone-button { width:100%; margin-top:18px; padding:12px 14px; border:1px solid #66e4dc80; background:#66e4dc16; color:var(--cyan); text-align:left; font:600 10px 'Space Grotesk'; letter-spacing:.4px; cursor:pointer; }.enter-zone-button span { float:right; }
     .mission-panel { position:absolute; z-index:3; left:5vw; bottom:75px; width:260px; padding:15px 17px; border:1px solid #ffffff24; background:rgba(5,19,30,.76); backdrop-filter:blur(14px); color:#d5e0e5; }.mission-heading,.mission-collect { display:flex; justify-content:space-between; gap:10px; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.mission-heading span { color:var(--cyan); }.mission-heading b,.mission-collect b { color:#f2d5a5; }.mission-panel p { margin:9px 0 10px; color:#b6c5ce; font-size:11px; }.mission-progress { height:3px; background:#ffffff20; }.mission-progress span { display:block; height:100%; background:var(--cyan); transition:width .25s; }.mission-collect { margin-top:12px; color:#9fb1ba; letter-spacing:.3px; }.mission-panel small { display:block; margin-top:9px; color:#8199a4; font-size:9px; line-height:1.45; }
-    .interior-overlay { position:absolute; z-index:8; inset:0; display:grid; place-items:center; padding:24px; background:rgba(2,9,16,.78); backdrop-filter:blur(12px); }.interior-window { position:relative; width:min(680px,100%); max-height:85%; overflow:auto; padding:clamp(24px,5vw,48px); border:1px solid #66e4dc75; background:linear-gradient(145deg,rgba(13,40,52,.98),rgba(4,17,28,.98)); box-shadow:0 24px 90px #0009; }.interior-window h2 { margin:0; font-size:clamp(32px,5vw,52px); }.terminal-index { margin:0 0 12px; color:#e4c28e; font:600 9px 'Space Grotesk'; letter-spacing:1.5px; }.terminal-description { max-width:540px; color:#b6c5ce; font-size:13px; line-height:1.7; }.terminal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:25px; }.terminal-grid article { display:grid; gap:10px; padding:16px; border:1px solid #ffffff20; background:#ffffff08; }.terminal-grid article b { color:var(--cyan); font:600 10px 'Space Grotesk'; letter-spacing:1px; }.terminal-grid article span,.terminal-grid article a { color:#c2d0d6; font-size:12px; line-height:1.6; text-decoration:none; }.terminal-grid article a:hover { color:var(--cyan); }.terminal-timeline { display:grid; gap:0; margin-top:22px; border-left:1px solid #66e4dc70; padding-left:20px; }.terminal-timeline p { display:grid; gap:5px; margin:0 0 17px; }.terminal-timeline b { color:var(--cyan); font:600 10px 'Space Grotesk'; }.terminal-timeline span { color:#c2d0d6; font-size:12px; }.terminal-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:30px; padding-top:18px; border-top:1px solid #ffffff20; color:#a9bac2; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.terminal-footer button { padding:10px 14px; border:0; background:var(--cyan); color:#06202a; font-weight:700; cursor:pointer; }
+    .interior-overlay { position:absolute; z-index:8; inset:0; display:grid; place-items:center; padding:24px; background:rgba(2,9,16,.78); backdrop-filter:blur(12px); }.interior-window { position:relative; width:min(680px,100%); max-height:85%; overflow:auto; padding:clamp(24px,5vw,48px); border:1px solid #66e4dc75; background:linear-gradient(145deg,rgba(13,40,52,.98),rgba(4,17,28,.98)); box-shadow:0 24px 90px #0009; }.interior-window h2 { margin:0; font-size:clamp(32px,5vw,52px); }.terminal-index { margin:0 0 12px; color:#e4c28e; font:600 9px 'Space Grotesk'; letter-spacing:1.5px; }.terminal-description { max-width:540px; color:#b6c5ce; font-size:13px; line-height:1.7; }.terminal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:25px; }.terminal-grid article { display:grid; gap:10px; padding:16px; border:1px solid #ffffff20; background:#ffffff08; }.terminal-grid article b { color:var(--cyan); font:600 10px 'Space Grotesk'; letter-spacing:1px; }.terminal-grid article small { color:#91a7b2; font-size:10px; line-height:1.55; }.terminal-note { margin-top:18px; color:#8199a4; font-size:10px; line-height:1.6; }.terminal-section-title { margin:25px 0 12px; color:#e7f2f4; font:600 13px 'Space Grotesk'; letter-spacing:.3px; }.terminal-grid article span,.terminal-grid article a { color:#c2d0d6; font-size:12px; line-height:1.6; text-decoration:none; }.terminal-grid article a:hover { color:var(--cyan); }.terminal-timeline { display:grid; gap:0; margin-top:22px; border-left:1px solid #66e4dc70; padding-left:20px; }.terminal-timeline p { display:grid; gap:5px; margin:0 0 17px; }.terminal-timeline b { color:var(--cyan); font:600 10px 'Space Grotesk'; }.terminal-timeline span { color:#c2d0d6; font-size:12px; }.terminal-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:30px; padding-top:18px; border-top:1px solid #ffffff20; color:#a9bac2; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.terminal-footer button { padding:10px 14px; border:0; background:var(--cyan); color:#06202a; font-weight:700; cursor:pointer; }
     @media(max-width:760px) { .mission-panel { left:14px; bottom:122px; width:min(240px,calc(100vw - 28px)); }.interior-overlay { padding:12px; }.interior-window { max-height:90%; padding:24px 18px; }.topbar { height:68px; padding:0 20px; }.top-status { display:none; }.intro { left:24px; top:45%; width:calc(100% - 48px); }.intro h1 { font-size:clamp(48px,13vw,68px); }.intro-copy { max-width:310px; font-size:13px; }.intro-foot { margin-top:35px; }.zone-nav { right:14px; top:auto; bottom:70px; transform:none; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:230px; gap:4px; }.zone-nav button { padding:8px 9px; font-size:9px; gap:6px; }.nav-index { display:none; }.hud-footer { padding:0 18px; height:44px; font-size:7px; }.hud-footer span:last-child { display:none; }.zone-card { right:14px; bottom:130px; }.help-panel { top:80px; right:14px; }.vignette { background:linear-gradient(90deg,rgba(3,12,22,.82),rgba(3,12,22,.32) 75%),linear-gradient(0deg,rgba(3,12,22,.72),transparent 38%); } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
   `]
@@ -210,7 +248,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     { id: 'projects', label: 'Projects Lab', title: 'Projects Lab', description: 'Un espace dédié aux projets réalisés : Logika, MEDSEN, Tek-Tegui et Logidoo. Chaque projet sera présenté avec son contexte, son rôle et ses technologies.', position: new THREE.Vector3(8, 0, -5), color: 0xf2bd75 },
     { id: 'tech', label: 'Tech Lab', title: 'Tech Laboratory', description: 'Angular, JavaScript, TypeScript, Java et Spring Boot : les technologies au cœur de mon environnement de développement.', position: new THREE.Vector3(-8, 0, -5), color: 0x82aaff },
     { id: 'journey', label: 'My Journey', title: 'Career Center', description: 'Découvrez mon parcours chez PublishMark, MEDSEN et Team-X Group, ainsi que mes formations à l’EPSI et à l’ESP Dakar.', position: new THREE.Vector3(7, 0, 7), color: 0xd8a8ff },
-    { id: 'contact', label: 'Contact Portal', title: 'Contact Portal', description: 'Un projet à construire ensemble ? Retrouvez mes coordonnées, mon GitHub, mon LinkedIn et mon CV.', position: new THREE.Vector3(-7, 0, 7), color: 0x66e4dc }
+    { id: 'contact', label: 'Contact Portal', title: 'Contact Portal', description: 'Un projet à construire ensemble ? Retrouvez mes adresses email, mon GitHub et mon CV.', position: new THREE.Vector3(-7, 0, 7), color: 0x66e4dc }
   ];
 
   activeZone: IslandZone | null = null;
