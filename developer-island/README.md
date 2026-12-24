@@ -20,6 +20,8 @@ Ouvrir http://localhost:4200.
 ## Commandes
 
 - ZQSD ou WASD / flèches : déplacement
+- Maj (Shift) : courir
+- Espace : sauter
 - Souris : orienter la caméra (cliquer sur la scène pour capturer le pointeur)
 - E : ouvrir la fiche de la zone la plus proche
 - Échap : libérer le curseur
@@ -47,4 +49,4 @@ Une intégration continue GitHub Actions exécute également le build de product
 
 Le fichier `vercel.json` à la racine configure cette branche pour installer et construire l’application depuis `developer-island/`, puis publier `developer-island/dist/developer-island/browser`.
 
-Pour garder le site historique intact, ne fusionner cette configuration sur la branche de production qu’au moment où tu souhaites remplacer le portfolio actuel. Les assets 3D finaux (personnage, bâtiments et textures) restent à intégrer : les formes actuelles sont des éléments provisoires générés par Three.js.
+Pour garder le site historique intact, ne fusionner cette configuration sur la branche de production qu’au moment où tu souhaites remplacer le portfolio actuel. Le personnage utilise actuellement une animation procédurale (marche/course et saut) construite avec Three.js. Les modèles GLB/GLTF personnalisés, les textures détaillées et les tests sur appareils réels restent des améliorations à prévoir.
