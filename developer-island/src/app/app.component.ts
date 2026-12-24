@@ -61,29 +61,31 @@ interface DataCore {
               <div class="detail-list">
                 <span><b>LOGIKA</b> — plateforme de suivi logistique</span>
                 <span><b>MEDSEN</b> — plateforme e-santé IHE</span>
-                <span><b>TEK-TEGUI</b> — application mobile</span>
-                <span><b>LOGIDOO</b> — projet mobile</span>
+                <span><b>TEKK-TEGUI</b> — application mobile</span>
+                <span><b>LOGIDOO</b> — application mobile</span>
               </div>
             }
             @case ('tech') {
               <div class="skill-tags">
-                @for (skill of ['Angular', 'TypeScript', 'JavaScript', 'Java', 'Spring Boot', 'NestJS', 'Flutter', 'MySQL']; track skill) {
+                @for (skill of ['Angular', 'TypeScript', 'JavaScript', 'Java', 'Spring Boot', 'NestJS', 'Flutter', 'Docker', 'Keycloak', 'AWS', 'Jenkins']; track skill) {
                   <span>{{ skill }}</span>
                 }
               </div>
             }
             @case ('journey') {
               <div class="detail-list">
-                <span><b>2025 — aujourd’hui</b> · PublishMark</span>
-                <span><b>2024 — 2025</b> · MEDSEN</span>
-                <span><b>2023 — 2024</b> · Team-X Group</span>
-                <span><b>2024</b> · Diplôme d’ingénieur, ESP Dakar</span>
-                <span><b>En cours</b> · MSc1, EPSI</span>
+                <span><b>Oct. 2026 — aujourd’hui</b> · Picomto</span>
+                <span><b>Déc. 2025 — janv. 2026</b> · Publishmark</span>
+                <span><b>Févr. 2024 — oct. 2025</b> · MEDSEN</span>
+                <span><b>Janv. 2023 — févr. 2024</b> · Team-X Group</span>
+                <span><b>Oct. 2018 — juil. 2023</b> · Master, ESP Dakar</span>
+                <span><b>Sept. 2025 — juin 2027</b> · Master, EPSI</span>
               </div>
             }
             @case ('contact') {
               <div class="contact-actions">
                 <a href="mailto:papacheikh.dev@gmail.com">M’envoyer un email ↗</a>
+                <a href="tel:+33743618409">M’appeler : +33 7 43 61 84 09 ↗</a>
                 <a href="https://www.linkedin.com/in/papa-cheikh-gningue/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                 <a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter mon CV ↗</a>
               </div>
