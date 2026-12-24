@@ -59,7 +59,7 @@ interface DataCore {
             }
             @case ('projects') {
               <div class="detail-list">
-                <span><b>LOGIKA</b> — plateforme d’archivage</span>
+                <span><b>LOGIKA</b> — plateforme de suivi logistique</span>
                 <span><b>MEDSEN</b> — plateforme e-santé IHE</span>
                 <span><b>TEK-TEGUI</b> — application mobile</span>
                 <span><b>LOGIDOO</b> — projet mobile</span>
@@ -83,8 +83,8 @@ interface DataCore {
             }
             @case ('contact') {
               <div class="contact-actions">
-                <a href="mailto:gningue.cheikh98@gmail.com">M’envoyer un email ↗</a>
-                <a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <a href="mailto:papacheikh.dev@gmail.com">M’envoyer un email ↗</a>
+                <a href="https://www.linkedin.com/in/papa-cheikh-gningue/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                 <a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter mon CV ↗</a>
               </div>
             }
@@ -107,56 +107,66 @@ interface DataCore {
             @switch (interior.id) {
               @case ('home') {
                 <div class="terminal-grid">
-                  <article><b>PROFIL</b><span>Ingénieur en Génie logiciel et Systèmes d’information, spécialisé en développement web et mobile, conception logicielle et tests de sécurité.</span></article>
-                  <article><b>LOCALISATION</b><span>France</span></article>
-                  <article><b>SPÉCIALITÉS</b><span>Développement full-stack · Applications web et mobiles · Intégration d’API · Architecture frontend</span></article>
-                  <article><b>CV</b><a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Ouvrir mon CV PDF ↗</a></article>
+                  <article><b>PROFIL</b><span>Développeur Full-Stack Java avec 4 ans d’expérience, spécialisé dans les applications web et mobiles.</span></article>
+                  <article><b>POSTE ACTUEL</b><span>Développeur front-end chez Picomto · octobre 2026 – aujourd’hui · Lille, France.</span></article>
+                  <article><b>EXPERTISE</b><span>Java · Spring Boot · Angular · NestJS · Flutter · API REST · microservices.</span></article>
+                  <article><b>ENVIRONNEMENT</b><span>Docker · Keycloak · AWS · CI/CD · méthodes Agile / Scrum.</span></article>
+                  <article><b>LANGUES</b><span>Français : courant professionnel. Anglais : usage professionnel.</span></article>
+                  <article><b>PROFIL LINKEDIN</b><a href="https://www.linkedin.com/in/papa-cheikh-gningue/" target="_blank" rel="noopener noreferrer">Consulter mon profil LinkedIn ↗</a></article>
                 </div>
               }
               @case ('projects') {
+                <h3 class="terminal-section-title">Réalisations professionnelles</h3>
                 <div class="terminal-grid">
-                  <article><b>LOGIKA · TEAM-X GROUP</b><span>Plateforme de suivi de colis aériens et maritimes avec notifications en temps réel sur l’avancement des expéditions.</span><small>Rôle : développement web et mobile.</small></article>
-                  <article><b>MEDSEN</b><span>Plateforme e-santé basée sur les standards IHE pour faciliter l’échange de données médicales entre hôpitaux, au niveau national et international.</span><small>Rôle : développement frontend. Angular · Angular Material · Spring Boot · Keycloak.</small></article>
-                  <article><b>TEK-TEGUI</b><span>Application mobile développée chez Team-X Group et connectée à des API REST.</span><small>Flutter · Dart · API REST.</small></article>
-                  <article><b>LOGIDOO</b><span>Application mobile connectée à des API REST, réalisée dans le cadre de l’expérience chez Team-X Group.</span><small>Flutter · Dart · API REST.</small></article>
+                  <article><b>LOGIKA · TEAM-X GROUP</b><span>Plateforme logistique web permettant le suivi de colis aériens et maritimes, avec notifications en temps réel à chaque étape du transport.</span><small>Contribution : développement de la plateforme sous Angular.</small></article>
+                  <article><b>MEDSEN · E-SANTÉ</b><span>Plateforme e-santé interopérable conforme au standard IHE, facilitant l’échange sécurisé de données médicales entre hôpitaux et structures de santé.</span><small>Contribution : interfaces web Angular et application mobile Flutter, intégration avec les services Spring Boot et Keycloak.</small></article>
+                  <article><b>TEKK-TEGUI · TEAM-X GROUP</b><span>Application mobile développée et maintenue dans le cadre de plusieurs solutions web et mobiles de Team-X Group.</span><small>Technologies mentionnées dans le CV : Flutter, backend RESTful et Keycloak.</small></article>
+                  <article><b>LOGIDOO · TEAM-X GROUP</b><span>Application mobile développée et maintenue dans le cadre des solutions de Team-X Group.</span><small>Technologies mentionnées dans le CV : Flutter, backend RESTful et Keycloak.</small></article>
+                  <article><b>PUBLISHMARK · PAGES UTILISATEURS</b><span>Fonctionnalité de création de pages personnalisées pour les créateurs de contenus vidéo et les entreprises, avec évolution possible vers une offre premium et une gestion des droits.</span><small>Contribution : conception front-end, création, édition et gestion des pages, intégration UX/UI.</small></article>
+                  <article><b>FLEUR DE LYS · CRM</b><span>CRM interne de gestion client destiné à centraliser les interactions, le suivi des réservations et l’historique client.</span><small>WordPress · MySQL. Le CV indique une réduction de 50 % du temps de suivi client.</small></article>
+                  <article><b>ESP DAKAR · E-LEARNING</b><span>Plateforme Moodle pour la mise en ligne des cours, la gestion des évaluations et le suivi des étudiants.</span><small>Moodle · MySQL. Le CV indique plus de 300 étudiants utilisateurs en trois mois.</small></article>
                 </div>
-                <p class="terminal-note">Descriptions reprises de mon portfolio précédent. Aucun lien de démonstration n’est ajouté lorsqu’il n’est pas disponible dans la source.</p>
+                <p class="terminal-note">Les projets sont présentés à partir des expériences décrites dans le CV. Aucun lien de démonstration public n’est indiqué dans le document ; les fiches sont donc informatives.</p>
               }
               @case ('tech') {
+                <h3 class="terminal-section-title">Stack technique</h3>
                 <div class="terminal-grid">
-                  <article><b>FRONTEND</b><span>Angular · Angular Material · TypeScript · JavaScript · Tailwind CSS · RxJS</span></article>
-                  <article><b>BACKEND & API</b><span>Java · Spring Boot · NestJS · API REST</span></article>
-                  <article><b>MOBILE</b><span>Flutter · Dart</span></article>
-                  <article><b>DATA & AUTH</b><span>MySQL · Keycloak</span></article>
-                  <article><b>OUTILS & DELIVERY</b><span>Git · GitHub · Bitbucket · Docker · Jenkins</span></article>
+                  <article><b>FRONTEND</b><span>Angular · TypeScript · JavaScript</span></article>
+                  <article><b>BACKEND</b><span>Java · Spring Boot · NestJS</span></article>
+                  <article><b>MOBILE</b><span>Flutter</span></article>
+                  <article><b>ARCHITECTURE</b><span>API REST · Microservices · Interopérabilité IHE</span></article>
+                  <article><b>INFRASTRUCTURE & CLOUD</b><span>Docker · AWS</span></article>
+                  <article><b>SÉCURITÉ & DELIVERY</b><span>Keycloak · Jenkins · CI/CD</span></article>
+                  <article><b>COLLABORATION</b><span>Agile · Scrum · travail avec équipes produit, design et backend</span></article>
                 </div>
+                <p class="terminal-note">Technologies et pratiques reprises du résumé et des expériences du CV LinkedIn.</p>
               }
               @case ('journey') {
                 <h3 class="terminal-section-title">Expériences professionnelles</h3>
                 <div class="terminal-timeline">
-                  <p><b>Déc. 2025 – janv. 2026 · PublishMark</b><span>Développeur full-stack. Plateforme mettant en relation des créateurs de contenu vidéo et des entreprises. Angular · Tailwind CSS · Docker · Jenkins.</span></p>
-                  <p><b>Févr. 2024 – oct. 2025 · MEDSEN</b><span>Développeur front-end. Plateforme e-santé IHE d’échange de données médicales. Angular · Angular Material · Tailwind CSS · Spring Boot · Keycloak. Le portfolio mentionne une amélioration de 25 % des délais de livraison grâce à la gestion des sprints.</span></p>
-                  <p><b>Févr. 2023 – févr. 2024 · Team-X Group</b><span>Développeur web et mobile. Développement de Logika, Tekk-Tegui et Logidoo. Angular · Flutter · Dart · NestJS · Keycloak.</span></p>
-                  <p><b>Juil. 2021 – oct. 2021 · Hôtel Fleur de Lys Dakar</b><span>Développeur logiciel. Développement d’un CMS / outil de gestion de la relation client.</span></p>
-                  <p><b>Juil. 2019 – janv. 2020 · ESP Dakar</b><span>Développeur Moodle. Étude de vulnérabilités et développement d’une plateforme e-learning, adoptée par plus de 300 étudiants selon le portfolio.</span></p>
+                  <p><b>Oct. 2026 – aujourd’hui · Picomto</b><span>Développeur front-end · Lille, France. Le CV ne détaille pas encore les missions de ce poste.</span></p>
+                  <p><b>Déc. 2025 – janv. 2026 · Publishmark</b><span>Développeur Full Stack. Conception et développement d’un module de pages personnalisées pour créateurs et entreprises : création, édition, options premium, droits d’accès et intégration au module social.</span></p>
+                  <p><b>Févr. 2024 – oct. 2025 · MEDSEN</b><span>Développeur Full Stack. Plateforme e-santé interopérable IHE. Interfaces Angular, application mobile Flutter et intégration des services Spring Boot et Keycloak. Le CV indique une réduction de 25 % du temps de livraison des sprints.</span></p>
+                  <p><b>Janv. 2023 – févr. 2024 · Team-X Group</b><span>Développeur Full Stack. Développement de Logika sous Angular et des applications mobiles Tekk-Tegui et Logidoo sous Flutter. Le CV indique +30 % d’amélioration des performances front-end.</span></p>
+                  <p><b>Juil. 2020 – janv. 2021 · Hôtel Fleur de Lys</b><span>Développeur logiciels. Conception d’un CRM WordPress / MySQL pour la gestion client, les réservations et l’historique des interactions. Le CV indique 50 % de réduction du temps de suivi client.</span></p>
+                  <p><b>Juil. 2019 – janv. 2020 · École Supérieure Polytechnique de Dakar</b><span>Développeur logiciels. Installation, configuration et personnalisation d’une plateforme Moodle e-learning avec MySQL, gestion des cours et évaluations, formation des utilisateurs.</span></p>
                 </div>
                 <h3 class="terminal-section-title">Formations</h3>
                 <div class="terminal-grid">
-                  <article><b>EN COURS · EPSI</b><span>MSc1 Expert Informatique & Systèmes d’Information. Formation en alternance : développement, sécurité et gestion de projets IT.</span></article>
-                  <article><b>2024 · ESP DAKAR</b><span>Diplôme d’ingénieur en Génie logiciel et Systèmes d’information.</span></article>
-                  <article><b>2021 · ESP DAKAR</b><span>Licence professionnelle · Licence 3.</span></article>
+                  <article><b>SEPT. 2025 – JUIN 2027 · EPSI</b><span>Master, Computer Science.</span></article>
+                  <article><b>OCT. 2018 – JUIL. 2023 · ESP DAKAR</b><span>Master, Génie logiciel & Systèmes d’information.</span></article>
                 </div>
-                <p class="terminal-note">Périodes et intitulés repris du portfolio précédent. La source contient deux indications différentes pour la période PublishMark ; j’affiche ici la période de la traduction française.</p>
+                <p class="terminal-note">Dates et intitulés reproduits depuis le CV fourni. Le poste Picomto est listé sans description détaillée, conformément au document.</p>
               }
               @case ('contact') {
                 <div class="terminal-grid">
-                  <article><b>EMAIL PRINCIPAL</b><a href="mailto:gningue.cheikh98@gmail.com">gningue.cheikh98@gmail.com ↗</a></article>
-                  <article><b>EMAIL SECONDAIRE</b><a href="mailto:papacheikhgningue@esp.sn">papacheikhgningue@esp.sn ↗</a></article>
+                  <article><b>EMAIL</b><a href="mailto:papacheikh.dev@gmail.com">papacheikh.dev@gmail.com ↗</a></article>
+                  <article><b>TÉLÉPHONE</b><a href="tel:+33743618409">+33 7 43 61 84 09 ↗</a></article>
+                  <article><b>LINKEDIN</b><a href="https://www.linkedin.com/in/papa-cheikh-gningue/" target="_blank" rel="noopener noreferrer">linkedin.com/in/papa-cheikh-gningue ↗</a></article>
                   <article><b>GITHUB</b><a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">github.com/PapaCheikh ↗</a></article>
                   <article><b>PORTFOLIO ACTUEL</b><a href="https://papacheikh.vercel.app/" target="_blank" rel="noopener noreferrer">papacheikh.vercel.app ↗</a></article>
-                  <article><b>CV</b><a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter / télécharger le CV ↗</a></article>
                 </div>
-                <p class="terminal-note">Les deux adresses email sont présentes dans l’ancien portfolio. Gmail apparaît dans les sections À propos et pied de page ; l’adresse ESP apparaît dans le bloc Contact.</p>
+                <p class="terminal-note">Les coordonnées affichées proviennent du CV fourni. Utilise l’email ou le téléphone pour me contacter directement.</p>
               }
             }
             <div class="terminal-footer"><span>DATA CORE {{ collectedData.size }} / 05</span><button type="button" (click)="interiorZone = null">Retour à l’île</button></div>
@@ -245,10 +255,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   readonly zones: IslandZone[] = [
     { id: 'home', label: 'Headquarters', title: 'The Headquarters', description: 'Le point de départ de mon univers : développeur full-stack, curieux de technologie et passionné par la création de produits numériques.', position: new THREE.Vector3(0, 0, 0), color: 0x66e4dc },
-    { id: 'projects', label: 'Projects Lab', title: 'Projects Lab', description: 'Un espace dédié aux projets réalisés : Logika, MEDSEN, Tek-Tegui et Logidoo. Chaque projet sera présenté avec son contexte, son rôle et ses technologies.', position: new THREE.Vector3(8, 0, -5), color: 0xf2bd75 },
+    { id: 'projects', label: 'Projects Lab', title: 'Projects Lab', description: 'Découvrez les projets auxquels j’ai contribué : plateforme logistique, e-santé, applications mobiles, CRM et e-learning.', position: new THREE.Vector3(8, 0, -5), color: 0xf2bd75 },
     { id: 'tech', label: 'Tech Lab', title: 'Tech Laboratory', description: 'Angular, JavaScript, TypeScript, Java et Spring Boot : les technologies au cœur de mon environnement de développement.', position: new THREE.Vector3(-8, 0, -5), color: 0x82aaff },
-    { id: 'journey', label: 'My Journey', title: 'Career Center', description: 'Découvrez mon parcours chez PublishMark, MEDSEN et Team-X Group, ainsi que mes formations à l’EPSI et à l’ESP Dakar.', position: new THREE.Vector3(7, 0, 7), color: 0xd8a8ff },
-    { id: 'contact', label: 'Contact Portal', title: 'Contact Portal', description: 'Un projet à construire ensemble ? Retrouvez mes adresses email, mon GitHub et mon CV.', position: new THREE.Vector3(-7, 0, 7), color: 0x66e4dc }
+    { id: 'journey', label: 'My Journey', title: 'Career Center', description: 'Retrouvez mes six expériences professionnelles et mes deux formations, avec les périodes et missions indiquées dans mon CV.', position: new THREE.Vector3(7, 0, 7), color: 0xd8a8ff },
+    { id: 'contact', label: 'Contact Portal', title: 'Contact Portal', description: 'Contactez-moi par email ou téléphone, ou retrouvez-moi sur LinkedIn et GitHub.', position: new THREE.Vector3(-7, 0, 7), color: 0x66e4dc }
   ];
 
   activeZone: IslandZone | null = null;
