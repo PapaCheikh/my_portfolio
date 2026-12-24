@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install --prefix developer-island",
+  "buildCommand": "npm run build:production --prefix developer-island",
+  "outputDirectory": "developer-island/dist/developer-island/browser"
+}
