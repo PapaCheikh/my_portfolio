@@ -1,0 +1,38 @@
+name: Developer Island CI
+
+on:
+  push:
+    branches:
+      - feature/developer-island-3d
+    paths:
+      - "developer-island/**"
+      - ".github/workflows/developer-island.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "developer-island/**"
+      - ".github/workflows/developer-island.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  production-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: developer-island
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: developer-island/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build production bundle
+        run: npm run build:production
