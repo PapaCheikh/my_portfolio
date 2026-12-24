@@ -179,6 +179,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private cameraYaw = 0;
   private cameraPitch = 0.28;
   private resizeObserver?: ResizeObserver;
+  private readonly driftingClouds: THREE.Group[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'z', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
@@ -289,6 +290,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.createOcean();
     this.createIsland();
     this.createZones();
+    this.createEnvironmentDetails();
     this.createPlayer();
     this.resize();
   }
@@ -438,6 +440,95 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       }
       cloud.position.set(x, 13 + (i % 3) * 2, z);
       this.scene.add(cloud);
+      this.driftingClouds.push(cloud);
+    }
+  }
+
+  private createEnvironmentDetails(): void {
+    if (!this.scene) return;
+
+    const poleMaterial = new THREE.MeshStandardMaterial({ color: 0x294653, metalness: 0.62, roughness: 0.38 });
+    const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xbafbf0, emissive: 0x42d8c8, emissiveIntensity: 1.8, roughness: 0.25 });
+    const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0xb7b49b, roughness: 0.92, flatShading: true });
+    const flowerMaterials = [
+      new THREE.MeshStandardMaterial({ color: 0xe7b77c, roughness: 0.9, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0xe6d6c1, roughness: 0.9, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x8c9fc4, roughness: 0.9, flatShading: true })
+    ];
+
+    // Warm path lights make each route readable at a glance.
+    for (const zone of this.zones.slice(1)) {
+      const direction = new THREE.Vector3(zone.position.x, 0, zone.position.z).normalize();
+      const side = new THREE.Vector3(direction.z, 0, -direction.x);
+      for (const distance of [4.6, 7.2]) {
+        for (const sideSign of [-1, 1]) {
+          const position = direction.clone().multiplyScalar(distance).add(side.clone().multiplyScalar(sideSign * 1.35));
+          const lamp = new THREE.Group();
+          const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.16, 8), poleMaterial);
+          foot.position.y = 2.23;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 1.55, 8), poleMaterial);
+          stem.position.y = 3.03;
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), lampMaterial);
+          cap.position.y = 3.86;
+          const halo = new THREE.PointLight(zone.color, 0.65, 4.2);
+          halo.position.y = 3.85;
+          lamp.add(foot, stem, cap, halo);
+          lamp.position.copy(position);
+          lamp.traverse(object => { if (object instanceof THREE.Mesh) object.castShadow = true; });
+          this.scene.add(lamp);
+        }
+      }
+    }
+
+    // A small gathering area around the central spawn point.
+    const benchWood = new THREE.MeshStandardMaterial({ color: 0x755b43, roughness: 0.86 });
+    const benchMetal = new THREE.MeshStandardMaterial({ color: 0x294653, metalness: 0.55, roughness: 0.42 });
+    for (let i = 0; i < 4; i++) {
+      const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const bench = new THREE.Group();
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.13, 0.42), benchWood);
+      seat.position.y = 2.72;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.55, 0.12), benchWood);
+      back.position.set(0, 3.02, -0.16);
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.48, 0.12), benchMetal);
+      legs.position.set(0, 2.45, 0);
+      bench.add(seat, back, legs);
+      bench.position.set(Math.cos(angle) * 3.65, 0, Math.sin(angle) * 3.65);
+      bench.rotation.y = -angle;
+      bench.traverse(object => { if (object instanceof THREE.Mesh) { object.castShadow = true; object.receiveShadow = true; } });
+      this.scene.add(bench);
+    }
+
+    // Low flower beds and stepping stones soften the geometric island edge.
+    for (let i = 0; i < 30; i++) {
+      const angle = (i / 30) * Math.PI * 2 + 0.08;
+      const radius = 9.1 + (i % 3) * 0.42;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const flower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + (i % 2) * 0.05, 0), flowerMaterials[i % flowerMaterials.length]);
+      flower.position.set(x, 2.42, z);
+      flower.scale.y = 0.7;
+      flower.castShadow = true;
+      this.scene.add(flower);
+      if (i % 2 === 0) {
+        const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), stoneMaterial);
+        pebble.position.set(x + 0.28, 2.22, z - 0.2);
+        pebble.scale.set(1.25, 0.45, 0.8);
+        this.scene.add(pebble);
+      }
+    }
+
+    // Floating rock fragments add depth beneath the island silhouette.
+    const rockMaterial = new THREE.MeshStandardMaterial({ color: 0x344e59, roughness: 0.96, flatShading: true });
+    for (let i = 0; i < 11; i++) {
+      const angle = (i / 11) * Math.PI * 2;
+      const radius = 12.8 + (i % 3) * 1.1;
+      const shard = new THREE.Mesh(new THREE.IcosahedronGeometry(0.65 + (i % 4) * 0.22, 0), rockMaterial);
+      shard.position.set(Math.cos(angle) * radius, -3.25 - (i % 3) * 0.45, Math.sin(angle) * radius);
+      shard.rotation.set(i * 0.37, angle, i * 0.21);
+      shard.scale.set(1.1, 1.5 + (i % 2) * 0.3, 0.9);
+      shard.castShadow = true;
+      this.scene.add(shard);
     }
   }
 
@@ -579,6 +670,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.animationFrame = requestAnimationFrame(this.animate);
     const delta = Math.min(this.clock.getDelta(), 0.04);
     this.updatePlayer(delta);
+    for (let i = 0; i < this.driftingClouds.length; i++) {
+      const cloud = this.driftingClouds[i];
+      cloud.position.x += delta * (0.12 + (i % 3) * 0.035);
+      if (cloud.position.x > 34) cloud.position.x = -34;
+    }
     if (this.camera && this.player) {
       const distance = 8.5;
       const target = new THREE.Vector3(
