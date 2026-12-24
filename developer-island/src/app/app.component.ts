@@ -10,6 +10,11 @@ interface IslandZone {
   position: THREE.Vector3;
   color: number;
 }
+interface DataCore {
+  zoneId: ZoneId;
+  group: THREE.Group;
+  position: THREE.Vector3;
+}
 
 @Component({
   selector: 'pcg-root',
@@ -84,11 +89,50 @@ interface IslandZone {
               </div>
             }
           }
+          <button class="enter-zone-button" type="button" (click)="enterZone(zone)">Ouvrir le terminal de cette zone <span>↗</span></button>
           @if (zone.id !== 'contact') {
             <div class="zone-action">ZONE DISCOVERED <span>↗</span></div>
           }
         }
       </aside>
+
+      @if (interiorZone; as interior) {
+        <section class="interior-overlay" role="dialog" aria-modal="true" [attr.aria-label]="interior.title">
+          <div class="interior-window">
+            <button class="close-card" type="button" aria-label="Fermer le terminal" (click)="interiorZone = null">×</button>
+            <p class="eyebrow"><span></span> ISLAND INTERACTIVE TERMINAL</p>
+            <p class="terminal-index">ZONE 0{{ zones.indexOf(interior) + 1 }} / 05</p>
+            <h2>{{ interior.title }}</h2>
+            <p class="terminal-description">{{ interior.description }}</p>
+            @switch (interior.id) {
+              @case ('home') {
+                <div class="terminal-grid"><article><b>01 / PROFIL</b><span>Développeur full-stack orienté conception et réalisation de produits numériques.</span></article><article><b>02 / APPROCHE</b><span>Du frontend à l’API, avec une attention portée à l’expérience utilisateur et à la qualité du code.</span></article></div>
+              }
+              @case ('projects') {
+                <div class="terminal-grid"><article><b>LOGIKA</b><span>Plateforme d’archivage</span></article><article><b>MEDSEN</b><span>Projet e-santé autour de l’interopérabilité IHE</span></article><article><b>TEK-TEGUI</b><span>Application mobile</span></article><article><b>LOGIDOO</b><span>Projet mobile</span></article></div>
+              }
+              @case ('tech') {
+                <div class="terminal-grid"><article><b>FRONTEND</b><span>Angular · TypeScript · JavaScript</span></article><article><b>BACKEND</b><span>Java · Spring Boot · NestJS</span></article><article><b>MOBILE & DATA</b><span>Flutter · MySQL</span></article></div>
+              }
+              @case ('journey') {
+                <div class="terminal-timeline"><p><b>2025 — aujourd’hui</b><span>PublishMark</span></p><p><b>2024 — 2025</b><span>MEDSEN</span></p><p><b>2023 — 2024</b><span>Team-X Group</span></p><p><b>Formation</b><span>EPSI · ESP Dakar</span></p></div>
+              }
+              @case ('contact') {
+                <div class="terminal-grid"><article><b>EMAIL</b><a href="mailto:gningue.cheikh98@gmail.com">gningue.cheikh98@gmail.com ↗</a></article><article><b>GITHUB</b><a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">github.com/PapaCheikh ↗</a></article><article><b>CV</b><a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter le CV ↗</a></article></div>
+              }
+            }
+            <div class="terminal-footer"><span>DATA CORE {{ collectedData.size }} / 05</span><button type="button" (click)="interiorZone = null">Retour à l’île</button></div>
+          </div>
+        </section>
+      }
+
+      <section class="mission-panel">
+        <div class="mission-heading"><span>MISSION PRINCIPALE</span><b>{{ visitedZones.size }} / 05</b></div>
+        <p>Explore les cinq secteurs de Developer Island</p>
+        <div class="mission-progress"><span [style.width.%]="visitedZones.size * 20"></span></div>
+        <div class="mission-collect">Fragments de données <b>{{ collectedData.size }} / 05</b></div>
+        <small>{{ interactionMessage }}</small>
+      </section>
 
       <nav class="zone-nav" aria-label="Navigation des zones">
         @for (zone of zones; track zone.id) {
@@ -108,7 +152,7 @@ interface IslandZone {
           <div class="key-row"><kbd>SOURIS</kbd><span>Orienter la caméra après avoir cliqué sur la scène</span></div>
           <div class="key-row"><kbd>SHIFT</kbd><span>Courir</span></div>
           <div class="key-row"><kbd>ESPACE</kbd><span>Sauter</span></div>
-          <div class="key-row"><kbd>E</kbd><span>Découvrir la zone la plus proche</span></div>
+          <div class="key-row"><kbd>E</kbd><span>Récupérer un fragment ou découvrir une zone proche</span></div>
           <div class="key-row"><kbd>ESC</kbd><span>Libérer la souris</span></div>
         </section>
       }
@@ -151,7 +195,10 @@ interface IslandZone {
     .help-panel { bottom:auto; top:100px; right:5vw; }.help-panel h2 { margin-bottom:22px; }.key-row { display:flex; align-items:center; gap:5px; margin:12px 0; color:#b6c5ce; font-size:11px; }.key-row kbd { min-width:25px; padding:6px 7px; text-align:center; border:1px solid #ffffff30; color:var(--cyan); font:600 9px 'Space Grotesk'; }.key-row span { margin-left:8px; line-height:1.5; }
     .hud-footer { position:absolute; z-index:3; bottom:0; left:0; right:0; height:54px; display:flex; align-items:center; justify-content:space-between; padding:0 5vw; border-top:1px solid rgba(255,255,255,.09); color:#8095a1; font-size:8px; background:rgba(5,16,27,.3); }.hud-footer span:first-child { display:flex; align-items:center; gap:9px; color:#b8c8d0; }.hud-footer b { color:var(--cyan); margin:0 7px; }
     .crosshair { position:absolute; z-index:1; top:50%; left:50%; color:#b8f5ee88; font-size:16px; pointer-events:none; opacity:.5; }
-    @media(max-width:760px) { .topbar { height:68px; padding:0 20px; }.top-status { display:none; }.intro { left:24px; top:45%; width:calc(100% - 48px); }.intro h1 { font-size:clamp(48px,13vw,68px); }.intro-copy { max-width:310px; font-size:13px; }.intro-foot { margin-top:35px; }.zone-nav { right:14px; top:auto; bottom:70px; transform:none; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:230px; gap:4px; }.zone-nav button { padding:8px 9px; font-size:9px; gap:6px; }.nav-index { display:none; }.hud-footer { padding:0 18px; height:44px; font-size:7px; }.hud-footer span:last-child { display:none; }.zone-card { right:14px; bottom:130px; }.help-panel { top:80px; right:14px; }.vignette { background:linear-gradient(90deg,rgba(3,12,22,.82),rgba(3,12,22,.32) 75%),linear-gradient(0deg,rgba(3,12,22,.72),transparent 38%); } }
+    .enter-zone-button { width:100%; margin-top:18px; padding:12px 14px; border:1px solid #66e4dc80; background:#66e4dc16; color:var(--cyan); text-align:left; font:600 10px 'Space Grotesk'; letter-spacing:.4px; cursor:pointer; }.enter-zone-button span { float:right; }
+    .mission-panel { position:absolute; z-index:3; left:5vw; bottom:75px; width:260px; padding:15px 17px; border:1px solid #ffffff24; background:rgba(5,19,30,.76); backdrop-filter:blur(14px); color:#d5e0e5; }.mission-heading,.mission-collect { display:flex; justify-content:space-between; gap:10px; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.mission-heading span { color:var(--cyan); }.mission-heading b,.mission-collect b { color:#f2d5a5; }.mission-panel p { margin:9px 0 10px; color:#b6c5ce; font-size:11px; }.mission-progress { height:3px; background:#ffffff20; }.mission-progress span { display:block; height:100%; background:var(--cyan); transition:width .25s; }.mission-collect { margin-top:12px; color:#9fb1ba; letter-spacing:.3px; }.mission-panel small { display:block; margin-top:9px; color:#8199a4; font-size:9px; line-height:1.45; }
+    .interior-overlay { position:absolute; z-index:8; inset:0; display:grid; place-items:center; padding:24px; background:rgba(2,9,16,.78); backdrop-filter:blur(12px); }.interior-window { position:relative; width:min(680px,100%); max-height:85%; overflow:auto; padding:clamp(24px,5vw,48px); border:1px solid #66e4dc75; background:linear-gradient(145deg,rgba(13,40,52,.98),rgba(4,17,28,.98)); box-shadow:0 24px 90px #0009; }.interior-window h2 { margin:0; font-size:clamp(32px,5vw,52px); }.terminal-index { margin:0 0 12px; color:#e4c28e; font:600 9px 'Space Grotesk'; letter-spacing:1.5px; }.terminal-description { max-width:540px; color:#b6c5ce; font-size:13px; line-height:1.7; }.terminal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:25px; }.terminal-grid article { display:grid; gap:10px; padding:16px; border:1px solid #ffffff20; background:#ffffff08; }.terminal-grid article b { color:var(--cyan); font:600 10px 'Space Grotesk'; letter-spacing:1px; }.terminal-grid article span,.terminal-grid article a { color:#c2d0d6; font-size:12px; line-height:1.6; text-decoration:none; }.terminal-grid article a:hover { color:var(--cyan); }.terminal-timeline { display:grid; gap:0; margin-top:22px; border-left:1px solid #66e4dc70; padding-left:20px; }.terminal-timeline p { display:grid; gap:5px; margin:0 0 17px; }.terminal-timeline b { color:var(--cyan); font:600 10px 'Space Grotesk'; }.terminal-timeline span { color:#c2d0d6; font-size:12px; }.terminal-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:30px; padding-top:18px; border-top:1px solid #ffffff20; color:#a9bac2; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.terminal-footer button { padding:10px 14px; border:0; background:var(--cyan); color:#06202a; font-weight:700; cursor:pointer; }
+    @media(max-width:760px) { .mission-panel { left:14px; bottom:122px; width:min(240px,calc(100vw - 28px)); }.interior-overlay { padding:12px; }.interior-window { max-height:90%; padding:24px 18px; }.topbar { height:68px; padding:0 20px; }.top-status { display:none; }.intro { left:24px; top:45%; width:calc(100% - 48px); }.intro h1 { font-size:clamp(48px,13vw,68px); }.intro-copy { max-width:310px; font-size:13px; }.intro-foot { margin-top:35px; }.zone-nav { right:14px; top:auto; bottom:70px; transform:none; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:230px; gap:4px; }.zone-nav button { padding:8px 9px; font-size:9px; gap:6px; }.nav-index { display:none; }.hud-footer { padding:0 18px; height:44px; font-size:7px; }.hud-footer span:last-child { display:none; }.zone-card { right:14px; bottom:130px; }.help-panel { top:80px; right:14px; }.vignette { background:linear-gradient(90deg,rgba(3,12,22,.82),rgba(3,12,22,.32) 75%),linear-gradient(0deg,rgba(3,12,22,.72),transparent 38%); } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
   `]
 })
@@ -167,6 +214,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   ];
 
   activeZone: IslandZone | null = null;
+  interiorZone: IslandZone | null = null;
+  readonly visitedZones = new Set<ZoneId>();
+  readonly collectedData = new Set<ZoneId>();
+  interactionMessage = 'Approche-toi d’un fragment lumineux et appuie sur E.';
   hasStarted = false;
   showHelp = false;
 
@@ -189,11 +240,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private cameraPitch = 0.28;
   private resizeObserver?: ResizeObserver;
   private readonly driftingClouds: THREE.Group[] = [];
+  private readonly dataCores: DataCore[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'z', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'].includes(key)) event.preventDefault();
     this.keys.add(key);
-    if (key === 'e' && !event.repeat) this.discoverNearestZone();
+    if (key === 'e' && !event.repeat) this.interact();
     if (key === ' ' && !event.repeat && this.isGrounded) { this.verticalVelocity = 7.2; this.isGrounded = false; }
     if (key === 'escape') document.exitPointerLock?.();
   };
@@ -254,6 +306,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  enterZone(zone: IslandZone): void {
+    this.hasStarted = true;
+    this.activeZone = null;
+    this.interiorZone = zone;
+    this.visitedZones.add(zone.id);
+    this.interactionMessage = `${zone.label} exploré. Continue ta mission.`;
+  }
+
   private discoverNearestZone(): void {
     if (!this.player) return;
     let nearest = this.zones[0];
@@ -262,7 +322,52 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       const current = this.player.position.distanceTo(zone.position);
       if (current < distance) { nearest = zone; distance = current; }
     }
+    if (distance > 6.5) {
+      this.interactionMessage = 'Aucune zone à portée. Approche-toi d’un bâtiment ou d’un fragment.';
+      return;
+    }
+    this.visitedZones.add(nearest.id);
     this.activeZone = nearest;
+    this.interactionMessage = `${nearest.label} découvert. Appuie sur « Ouvrir le terminal » pour explorer.`;
+  }
+
+  private interact(): void {
+    if (!this.player) return;
+    let nearestCore: DataCore | undefined;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    for (const core of this.dataCores) {
+      if (this.collectedData.has(core.zoneId)) continue;
+      const distance = this.player.position.distanceTo(core.position);
+      if (distance < nearestDistance) { nearestCore = core; nearestDistance = distance; }
+    }
+    if (nearestCore && nearestDistance < 3.5) {
+      this.collectedData.add(nearestCore.zoneId);
+      this.scene?.remove(nearestCore.group);
+      this.interactionMessage = `Fragment ${this.collectedData.size}/5 récupéré !`;
+      if (this.collectedData.size === 5) this.interactionMessage = 'Mission secondaire terminée : tous les fragments sont récupérés !';
+      return;
+    }
+    this.discoverNearestZone();
+  }
+
+  private createDataCores(): void {
+    if (!this.scene) return;
+    const crystalMaterial = new THREE.MeshStandardMaterial({ color: 0x8ffcf0, emissive: 0x26cbbb, emissiveIntensity: 1.8, metalness: 0.35, roughness: 0.2 });
+    const ringMaterial = new THREE.MeshStandardMaterial({ color: 0xe9c58b, emissive: 0x8b5a24, emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.28 });
+    for (const zone of this.zones) {
+      const group = new THREE.Group();
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), crystalMaterial);
+      crystal.position.y = 0.72;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 8, 32), ringMaterial);
+      ring.rotation.x = Math.PI / 2;
+      const glow = new THREE.PointLight(0x66e4dc, 1.2, 4);
+      glow.position.y = 0.7;
+      group.add(crystal, ring, glow);
+      const position = new THREE.Vector3(zone.position.x, 2.2, zone.position.z + 3.2);
+      group.position.copy(position);
+      this.scene.add(group);
+      this.dataCores.push({ zoneId: zone.id, group, position: position.clone().add(new THREE.Vector3(0, 0.72, 0)) });
+    }
   }
 
   private initScene(): void {
@@ -301,6 +406,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.createIsland();
     this.createZones();
     this.createEnvironmentDetails();
+    this.createDataCores();
     this.createPlayer();
     this.resize();
   }
@@ -705,6 +811,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.animationFrame = requestAnimationFrame(this.animate);
     const delta = Math.min(this.clock.getDelta(), 0.04);
     this.updatePlayer(delta);
+    for (let i = 0; i < this.dataCores.length; i++) {
+      const core = this.dataCores[i];
+      if (!this.collectedData.has(core.zoneId)) {
+        core.group.rotation.y += delta * 0.8;
+        core.group.position.y = 2.2 + Math.sin(this.clock.elapsedTime * 1.8 + i) * 0.18;
+      }
+    }
     for (let i = 0; i < this.driftingClouds.length; i++) {
       const cloud = this.driftingClouds[i];
       cloud.position.x += delta * (0.12 + (i % 3) * 0.035);
