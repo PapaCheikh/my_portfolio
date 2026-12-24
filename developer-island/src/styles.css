@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  font-family: 'DM Sans', sans-serif;
+  background: #07131f;
+  color: #f4f8fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --cyan: #66e4dc;
+  --muted: #9aabb8;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; min-width: 320px; height: 100%; margin: 0; overflow: hidden; }
+body { background: #07131f; }
+button { font: inherit; }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+::selection { color: #07131f; background: var(--cyan); }
