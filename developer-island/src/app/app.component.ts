@@ -1,0 +1,413 @@
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import * as THREE from 'three';
+
+type ZoneId = 'home' | 'projects' | 'tech' | 'journey' | 'contact';
+interface IslandZone {
+  id: ZoneId;
+  label: string;
+  title: string;
+  description: string;
+  position: THREE.Vector3;
+  color: number;
+}
+
+@Component({
+  selector: 'pcg-root',
+  standalone: true,
+  template: `
+    <main class="experience">
+      <canvas #sceneCanvas class="scene" aria-label="Île 3D interactive. Utilisez ZQSD ou WASD pour vous déplacer."></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#" (click)="goHome($event)" aria-label="Retour au point de départ">
+          <span class="brand-mark">PCG</span>
+          <span class="brand-copy">DEVELOPER <b>ISLAND</b></span>
+        </a>
+        <div class="top-status"><span class="status-dot"></span> PORTFOLIO INTERACTIF <span class="status-divider">/</span> 3D WORLD</div>
+        <button class="sound-button" type="button" (click)="toggleHelp()">{{ showHelp ? 'Masquer l’aide' : 'Commandes' }}</button>
+      </header>
+
+      <section class="intro" [class.compact]="hasStarted">
+        <p class="eyebrow"><span></span> FULL-STACK DEVELOPER · FRANCE</p>
+        <h1>Explore my<br><em>digital world.</em></h1>
+        <p class="intro-copy">Bienvenue sur mon île. Découvrez mes projets, mon parcours et les technologies que je transforme en expériences utiles.</p>
+        <button class="primary-button" type="button" (click)="startExploring()">
+          {{ hasStarted ? 'Reprendre l’exploration' : 'Explorer l’île' }} <span>↗</span>
+        </button>
+        <div class="intro-foot">PAPA CHEIKH GNINGUE <span>·</span> PORTFOLIO 2026</div>
+      </section>
+
+      <aside class="zone-card" [class.visible]="activeZone !== null" aria-live="polite">
+        @if (activeZone; as zone) {
+          <button class="close-card" type="button" aria-label="Fermer le panneau" (click)="activeZone = null">×</button>
+          <p class="eyebrow"><span></span> ISLAND LOCATION</p>
+          <h2>{{ zone.title }}</h2>
+          <p>{{ zone.description }}</p>
+          <div class="zone-action">{{ zone.id === 'contact' ? 'LET’S CONNECT' : 'ZONE DISCOVERED' }} <span>↗</span></div>
+        }
+      </aside>
+
+      <nav class="zone-nav" aria-label="Navigation des zones">
+        @for (zone of zones; track zone.id) {
+          <button type="button" [class.selected]="activeZone?.id === zone.id" (click)="travelTo(zone)" [attr.aria-label]="'Découvrir ' + zone.label">
+            <span class="nav-index">0{{ $index + 1 }}</span>{{ zone.label }}
+          </button>
+        }
+      </nav>
+
+      @if (showHelp) {
+        <section class="help-panel">
+          <button class="close-card" type="button" aria-label="Fermer l’aide" (click)="showHelp = false">×</button>
+          <p class="eyebrow"><span></span> HOW TO EXPLORE</p>
+          <h2>À toi de jouer.</h2>
+          <div class="key-row"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd><span>Se déplacer</span></div>
+          <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Alternative clavier</span></div>
+          <div class="key-row"><kbd>SOURIS</kbd><span>Orienter la caméra après avoir cliqué sur la scène</span></div>
+          <div class="key-row"><kbd>E</kbd><span>Découvrir la zone la plus proche</span></div>
+          <div class="key-row"><kbd>ESC</kbd><span>Libérer la souris</span></div>
+        </section>
+      }
+
+      <footer class="hud-footer">
+        <span><i></i> WORLD ONLINE</span>
+        <span>WASD / ZQSD <b>·</b> MOUSE <b>·</b> E TO INTERACT</span>
+        <span>BUILT WITH ANGULAR + THREE.JS</span>
+      </footer>
+      <div class="crosshair" aria-hidden="true">+</div>
+    </main>
+  `,
+  styles: [`
+    :host { display:block; width:100%; height:100%; }
+    .experience { position:relative; width:100%; height:100%; overflow:hidden; background:#07131f; isolation:isolate; }
+    .scene { position:absolute; inset:0; width:100%; height:100%; display:block; outline:0; }
+    .vignette { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,12,22,.86) 0%,rgba(3,12,22,.54) 31%,transparent 68%),linear-gradient(0deg,rgba(3,12,22,.72),transparent 25%,rgba(3,12,22,.18)); }
+    .topbar { position:absolute; z-index:3; top:0; left:0; right:0; height:84px; padding:0 5vw; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.09); background:rgba(5,16,27,.22); backdrop-filter:blur(14px); }
+    .brand { display:flex; align-items:center; gap:13px; color:#f4f8fb; text-decoration:none; }
+    .brand-mark { width:39px; height:39px; display:grid; place-items:center; border:1px solid rgba(102,228,220,.65); color:var(--cyan); font:700 12px 'Space Grotesk'; letter-spacing:-1px; }
+    .brand-copy { font:600 11px 'Space Grotesk'; letter-spacing:2px; }.brand-copy b { color:var(--cyan); font-weight:600; }
+    .top-status,.sound-button,.eyebrow,.intro-foot,.hud-footer,.zone-action { font:600 9px 'Space Grotesk'; letter-spacing:1.7px; }
+    .top-status { color:#b6c5cf; display:flex; align-items:center; gap:10px; }.status-dot,.hud-footer i { width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 12px var(--cyan); }.status-divider { color:#59717e; }
+    .sound-button { color:#e4edf1; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.04); padding:11px 15px; cursor:pointer; }
+    .intro { position:absolute; z-index:2; left:9vw; top:50%; width:min(440px,42vw); transform:translateY(-42%); transition:opacity .5s,transform .5s; pointer-events:none; }
+    .intro.compact { opacity:0; transform:translate(-25px,-42%); }.intro>* { pointer-events:auto; }
+    .eyebrow { color:var(--cyan); display:flex; align-items:center; gap:10px; margin:0 0 20px; }.eyebrow span { width:22px; height:1px; background:var(--cyan); }
+    h1,h2 { font-family:'Space Grotesk',sans-serif; letter-spacing:-.055em; }
+    h1 { font-size:clamp(48px,6.3vw,88px); line-height:.98; font-weight:500; margin:0; }.intro h1 em { color:var(--cyan); font-style:normal; }
+    .intro-copy { max-width:365px; color:#b4c3ce; font-size:14px; line-height:1.8; margin:24px 0 28px; }
+    .primary-button { pointer-events:auto; border:0; background:var(--cyan); color:#06202a; padding:15px 20px; font:700 11px 'Space Grotesk'; letter-spacing:.8px; cursor:pointer; transition:transform .2s,box-shadow .2s; }.primary-button:hover { transform:translateY(-3px); box-shadow:0 12px 30px #66e4dc35; }.primary-button span { margin-left:28px; font-size:17px; }
+    .intro-foot { color:#708491; margin-top:68px; font-size:8px; }.intro-foot span { color:var(--cyan); margin:0 9px; }
+    .zone-nav { position:absolute; z-index:3; right:5vw; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:7px; width:178px; }
+    .zone-nav button { display:flex; align-items:center; gap:13px; padding:12px 13px; color:#d5e0e5; border:1px solid transparent; background:rgba(4,17,28,.5); text-align:left; font:500 11px 'Space Grotesk'; cursor:pointer; backdrop-filter:blur(10px); transition:.2s; }.zone-nav button:hover,.zone-nav button.selected { border-color:#66e4dc70; background:rgba(9,39,48,.85); color:var(--cyan); }.nav-index { color:#6b8794; font-size:9px; }
+    .zone-card,.help-panel { position:absolute; z-index:4; right:5vw; bottom:100px; width:min(340px,88vw); padding:25px; border:1px solid #66e4dc55; background:rgba(5,19,30,.9); backdrop-filter:blur(20px); opacity:0; transform:translateY(12px); pointer-events:none; transition:.25s; }.zone-card.visible,.help-panel { opacity:1; transform:none; pointer-events:auto; }.zone-card h2,.help-panel h2 { font-size:30px; margin:0 0 10px; }.zone-card>p:not(.eyebrow) { color:#aebfc8; font-size:13px; line-height:1.7; }.zone-action { color:var(--cyan); margin-top:24px; }.zone-action span { margin-left:12px; }
+    .close-card { position:absolute; top:12px; right:14px; color:#c8d6dd; background:none; border:0; font-size:23px; cursor:pointer; }
+    .help-panel { bottom:auto; top:100px; right:5vw; }.help-panel h2 { margin-bottom:22px; }.key-row { display:flex; align-items:center; gap:5px; margin:12px 0; color:#b6c5ce; font-size:11px; }.key-row kbd { min-width:25px; padding:6px 7px; text-align:center; border:1px solid #ffffff30; color:var(--cyan); font:600 9px 'Space Grotesk'; }.key-row span { margin-left:8px; line-height:1.5; }
+    .hud-footer { position:absolute; z-index:3; bottom:0; left:0; right:0; height:54px; display:flex; align-items:center; justify-content:space-between; padding:0 5vw; border-top:1px solid rgba(255,255,255,.09); color:#8095a1; font-size:8px; background:rgba(5,16,27,.3); }.hud-footer span:first-child { display:flex; align-items:center; gap:9px; color:#b8c8d0; }.hud-footer b { color:var(--cyan); margin:0 7px; }
+    .crosshair { position:absolute; z-index:1; top:50%; left:50%; color:#b8f5ee88; font-size:16px; pointer-events:none; opacity:.5; }
+    @media(max-width:760px) { .topbar { height:68px; padding:0 20px; }.top-status { display:none; }.intro { left:24px; top:45%; width:calc(100% - 48px); }.intro h1 { font-size:clamp(48px,13vw,68px); }.intro-copy { max-width:310px; font-size:13px; }.intro-foot { margin-top:35px; }.zone-nav { right:14px; top:auto; bottom:70px; transform:none; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:230px; gap:4px; }.zone-nav button { padding:8px 9px; font-size:9px; gap:6px; }.nav-index { display:none; }.hud-footer { padding:0 18px; height:44px; font-size:7px; }.hud-footer span:last-child { display:none; }.zone-card { right:14px; bottom:130px; }.help-panel { top:80px; right:14px; }.vignette { background:linear-gradient(90deg,rgba(3,12,22,.82),rgba(3,12,22,.32) 75%),linear-gradient(0deg,rgba(3,12,22,.72),transparent 38%); } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+  `]
+})
+export class AppComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('sceneCanvas', { static: true }) private canvasRef!: ElementRef<HTMLCanvasElement>;
+
+  readonly zones: IslandZone[] = [
+    { id: 'home', label: 'Headquarters', title: 'The Headquarters', description: 'Le point de départ de mon univers : développeur full-stack, curieux de technologie et passionné par la création de produits numériques.', position: new THREE.Vector3(0, 0, 0), color: 0x66e4dc },
+    { id: 'projects', label: 'Projects Lab', title: 'Projects Lab', description: 'Un espace dédié aux projets réalisés : Logika, MEDSEN, Tek-Tegui et Logidoo. Chaque projet sera présenté avec son contexte, son rôle et ses technologies.', position: new THREE.Vector3(8, 0, -5), color: 0xf2bd75 },
+    { id: 'tech', label: 'Tech Lab', title: 'Tech Laboratory', description: 'Angular, JavaScript, TypeScript, Java et Spring Boot : les technologies au cœur de mon environnement de développement.', position: new THREE.Vector3(-8, 0, -5), color: 0x82aaff },
+    { id: 'journey', label: 'My Journey', title: 'Career Center', description: 'Découvrez mon parcours chez PublishMark, MEDSEN et Team-X Group, ainsi que mes formations à l’EPSI et à l’ESP Dakar.', position: new THREE.Vector3(7, 0, 7), color: 0xd8a8ff },
+    { id: 'contact', label: 'Contact Portal', title: 'Contact Portal', description: 'Un projet à construire ensemble ? Retrouvez mes coordonnées, mon GitHub, mon LinkedIn et mon CV.', position: new THREE.Vector3(-7, 0, 7), color: 0x66e4dc }
+  ];
+
+  activeZone: IslandZone | null = null;
+  hasStarted = false;
+  showHelp = false;
+
+  private renderer?: THREE.WebGLRenderer;
+  private scene?: THREE.Scene;
+  private camera?: THREE.PerspectiveCamera;
+  private player?: THREE.Group;
+  private animationFrame = 0;
+  private readonly clock = new THREE.Clock();
+  private readonly keys = new Set<string>();
+  private yaw = 0;
+  private cameraYaw = 0;
+  private cameraPitch = 0.28;
+  private resizeObserver?: ResizeObserver;
+  private readonly onKeyDown = (event: KeyboardEvent): void => {
+    const key = event.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'z', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
+    this.keys.add(key);
+    if (key === 'e' && !event.repeat) this.discoverNearestZone();
+    if (key === 'escape') document.exitPointerLock?.();
+  };
+  private readonly onKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.key.toLowerCase()); };
+  private readonly onMouseMove = (event: MouseEvent): void => {
+    if (document.pointerLockElement !== this.canvasRef?.nativeElement) return;
+    this.cameraYaw -= event.movementX * 0.0025;
+    this.cameraPitch = THREE.MathUtils.clamp(this.cameraPitch + event.movementY * 0.0018, 0.08, 0.75);
+  };
+
+  ngAfterViewInit(): void {
+    this.initScene();
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('mousemove', this.onMouseMove);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(this.canvasRef.nativeElement);
+    this.animate();
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.animationFrame);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('mousemove', this.onMouseMove);
+    this.resizeObserver?.disconnect();
+    this.renderer?.dispose();
+    this.scene?.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => material.dispose());
+      }
+    });
+  }
+
+  startExploring(): void {
+    this.hasStarted = true;
+    this.canvasRef.nativeElement.focus();
+    this.canvasRef.nativeElement.requestPointerLock?.();
+  }
+
+  toggleHelp(): void { this.showHelp = !this.showHelp; }
+  goHome(event: Event): void { event.preventDefault(); this.travelTo(this.zones[0]); }
+
+  travelTo(zone: IslandZone): void {
+    this.hasStarted = true;
+    this.activeZone = zone;
+    if (this.player) {
+      this.player.position.set(zone.position.x + 2.2, 0.35, zone.position.z + 2.2);
+      this.yaw = Math.atan2(zone.position.x - this.player.position.x, zone.position.z - this.player.position.z);
+    }
+  }
+
+  private discoverNearestZone(): void {
+    if (!this.player) return;
+    let nearest = this.zones[0];
+    let distance = Number.POSITIVE_INFINITY;
+    for (const zone of this.zones) {
+      const current = this.player.position.distanceTo(zone.position);
+      if (current < distance) { nearest = zone; distance = current; }
+    }
+    this.activeZone = nearest;
+  }
+
+  private initScene(): void {
+    const canvas = this.canvasRef.nativeElement;
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x8ab9c5);
+    this.scene.fog = new THREE.Fog(0x8ab9c5, 35, 95);
+
+    this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 150);
+    this.camera.position.set(0, 7, 12);
+
+    try {
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch (error) {
+      console.error('WebGL is not available in this browser.', error);
+      return;
+    }
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.12;
+
+    const hemisphere = new THREE.HemisphereLight(0xdff8ff, 0x31515b, 2.1);
+    this.scene.add(hemisphere);
+    const sun = new THREE.DirectionalLight(0xffe0b0, 3.2);
+    sun.position.set(-15, 25, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -25; sun.shadow.camera.right = 25;
+    sun.shadow.camera.top = 25; sun.shadow.camera.bottom = -25;
+    this.scene.add(sun);
+
+    this.createOcean();
+    this.createIsland();
+    this.createZones();
+    this.createPlayer();
+    this.resize();
+  }
+
+  private createOcean(): void {
+    if (!this.scene) return;
+    const geometry = new THREE.PlaneGeometry(200, 200, 80, 80);
+    geometry.rotateX(-Math.PI / 2);
+    const material = new THREE.MeshStandardMaterial({ color: 0x287b91, roughness: 0.32, metalness: 0.18, flatShading: true });
+    const ocean = new THREE.Mesh(geometry, material);
+    ocean.position.y = -4.8;
+    ocean.receiveShadow = true;
+    this.scene.add(ocean);
+
+    const waterline = new THREE.Mesh(
+      new THREE.CylinderGeometry(15.8, 13.2, 1.4, 9, 1, false),
+      new THREE.MeshStandardMaterial({ color: 0x163d50, roughness: 0.8, flatShading: true })
+    );
+    waterline.position.y = -1.5;
+    waterline.castShadow = true;
+    this.scene.add(waterline);
+  }
+
+  private createIsland(): void {
+    if (!this.scene) return;
+    const rock = new THREE.Mesh(
+      new THREE.ConeGeometry(15.2, 7.5, 9, 3),
+      new THREE.MeshStandardMaterial({ color: 0x526c68, roughness: 1, flatShading: true })
+    );
+    rock.position.y = -1.7; rock.castShadow = true; rock.receiveShadow = true;
+    this.scene.add(rock);
+
+    const grass = new THREE.Mesh(
+      new THREE.CylinderGeometry(14.7, 14.7, 0.65, 9),
+      new THREE.MeshStandardMaterial({ color: 0x4c936f, roughness: 1, flatShading: true })
+    );
+    grass.position.y = 1.8; grass.receiveShadow = true; grass.castShadow = true;
+    this.scene.add(grass);
+
+    const path = new THREE.Mesh(
+      new THREE.RingGeometry(2.4, 3.3, 48),
+      new THREE.MeshStandardMaterial({ color: 0xcbbd91, roughness: 1, side: THREE.DoubleSide })
+    );
+    path.rotation.x = -Math.PI / 2; path.position.y = 2.14;
+    this.scene.add(path);
+
+    for (let i = 0; i < 22; i++) {
+      const angle = (i / 22) * Math.PI * 2;
+      const radius = 10.8 + (i % 3) * 0.7;
+      this.createTree(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.75 + (i % 4) * 0.12);
+    }
+    this.createClouds();
+  }
+
+  private createTree(x: number, z: number, scale: number): void {
+    if (!this.scene) return;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.1 * scale, 6), new THREE.MeshStandardMaterial({ color: 0x76513b }));
+    trunk.position.set(x, 2.65 + 0.55 * scale, z);
+    trunk.castShadow = true;
+    const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.85 * scale, 2.1 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x286b5a, roughness: 1, flatShading: true }));
+    leaves.position.set(x, 3.8 * scale + 2.5, z);
+    leaves.castShadow = true;
+    this.scene.add(trunk, leaves);
+  }
+
+  private createClouds(): void {
+    if (!this.scene) return;
+    const cloudMaterial = new THREE.MeshStandardMaterial({ color: 0xf2fbff, roughness: 1, transparent: true, opacity: 0.72 });
+    for (let i = 0; i < 13; i++) {
+      const cloud = new THREE.Group();
+      const x = Math.sin(i * 12.4) * 32;
+      const y = 12 + (i % 4) * 2.3;
+      const z = Math.cos(i * 8.1) * 30;
+      for (let j = 0; j < 4; j++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(1.3 + (j % 2) * 0.4, 10, 8), cloudMaterial);
+        puff.position.set(j * 1.4, Math.sin(j * 2) * 0.4, 0);
+        cloud.add(puff);
+      }
+      cloud.position.set(x, y, z);
+      this.scene.add(cloud);
+    }
+  }
+
+  private createZones(): void {
+    if (!this.scene) return;
+    for (const zone of this.zones) {
+      if (zone.id === 'home') continue;
+      const group = new THREE.Group();
+      const platform = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.5, 2.8, 0.45, 8),
+        new THREE.MeshStandardMaterial({ color: 0x173b46, metalness: 0.35, roughness: 0.45 })
+      );
+      platform.position.y = 2.45; platform.castShadow = true;
+      const building = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 2.2, 2.2),
+        new THREE.MeshStandardMaterial({ color: zone.color, roughness: 0.35, metalness: 0.18, emissive: zone.color, emissiveIntensity: 0.12 })
+      );
+      building.position.y = 3.75; building.castShadow = true;
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(1.7, 1.1, 4),
+        new THREE.MeshStandardMaterial({ color: 0x102b3a, metalness: 0.3, roughness: 0.4 })
+      );
+      roof.position.y = 5.4; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+      const beacon = new THREE.PointLight(zone.color, 7, 9);
+      beacon.position.y = 5.6;
+      group.add(platform, building, roof, beacon);
+      group.position.set(zone.position.x, 0, zone.position.z);
+      this.scene.add(group);
+    }
+  }
+
+  private createPlayer(): void {
+    if (!this.scene) return;
+    this.player = new THREE.Group();
+    const suit = new THREE.MeshStandardMaterial({ color: 0x102b3a, roughness: 0.65 });
+    const accent = new THREE.MeshStandardMaterial({ color: 0x66e4dc, emissive: 0x1b8c85, emissiveIntensity: 0.3 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.75, 4, 8), suit);
+    body.position.y = 1.05; body.castShadow = true;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 12), new THREE.MeshStandardMaterial({ color: 0xb77d5e, roughness: 0.8 }));
+    head.position.y = 1.83; head.castShadow = true;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.12), accent);
+    visor.position.set(0, 1.87, 0.24);
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.62, 0.22), new THREE.MeshStandardMaterial({ color: 0x1b5360 }));
+    pack.position.set(0, 1.1, -0.35);
+    this.player.add(body, head, visor, pack);
+    this.player.position.set(0, 2.12, 4);
+    this.scene.add(this.player);
+  }
+
+  private resize(): void {
+    if (!this.renderer || !this.camera) return;
+    const { clientWidth, clientHeight } = this.canvasRef.nativeElement;
+    if (!clientWidth || !clientHeight) return;
+    this.renderer.setSize(clientWidth, clientHeight, false);
+    this.camera.aspect = clientWidth / clientHeight;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private animate = (): void => {
+    this.animationFrame = requestAnimationFrame(this.animate);
+    const delta = Math.min(this.clock.getDelta(), 0.04);
+    this.updatePlayer(delta);
+    if (this.camera && this.player) {
+      const distance = 8.5;
+      const target = new THREE.Vector3(
+        this.player.position.x - Math.sin(this.cameraYaw) * distance,
+        this.player.position.y + 3.5 + this.cameraPitch * 5,
+        this.player.position.z - Math.cos(this.cameraYaw) * distance
+      );
+      this.camera.position.lerp(target, 1 - Math.exp(-5 * delta));
+      this.camera.lookAt(this.player.position.x, this.player.position.y + 1.1, this.player.position.z);
+    }
+    if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
+  };
+
+  private updatePlayer(delta: number): void {
+    if (!this.player) return;
+    const forward = this.keys.has('w') || this.keys.has('z') || this.keys.has('arrowup');
+    const backward = this.keys.has('s') || this.keys.has('arrowdown');
+    const left = this.keys.has('a') || this.keys.has('q') || this.keys.has('arrowleft');
+    const right = this.keys.has('d') || this.keys.has('arrowright');
+    const move = new THREE.Vector3(Number(right) - Number(left), 0, Number(backward) - Number(forward));
+    if (move.lengthSq() > 0) {
+      move.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.cameraYaw);
+      this.player.position.addScaledVector(move, delta * 5);
+      this.yaw = Math.atan2(move.x, move.z);
+      this.player.rotation.y = this.yaw;
+      const radius = Math.hypot(this.player.position.x, this.player.position.z);
+      if (radius > 12.8) this.player.position.setLength(12.8);
+      this.player.position.y = 2.12;
+    }
+  }
+}
