@@ -1,13 +1,13 @@
 # Developer Island
 
-Nouvelle expérience portfolio en Angular 21 + Three.js. Cette application est volontairement isolée dans son propre dossier : le portfolio HTML/CSS/JavaScript à la racine du dépôt reste intact.
+Portfolio immersif de Papa Cheikh Gningue, construit avec Angular 21, TypeScript et Three.js. L’application vit dans ce dossier séparé : le portfolio historique à la racine du dépôt n’est pas modifié.
 
 ## Prérequis
 
-- Node.js compatible avec Angular 21
-- npm
+- Node.js 20.19 ou supérieur
+- npm récent
 
-## Lancer en local
+## Installation et lancement
 
 ```bash
 cd developer-island
@@ -15,30 +15,36 @@ npm install
 npm start
 ```
 
-Ouvrir ensuite http://localhost:4200.
+Ouvrir http://localhost:4200.
 
 ## Commandes
 
-- ZQSD ou WASD : déplacement
-- Souris : orienter la caméra après avoir cliqué sur la scène
+- ZQSD ou WASD / flèches : déplacement
+- Souris : orienter la caméra (cliquer sur la scène pour capturer le pointeur)
 - E : ouvrir la fiche de la zone la plus proche
 - Échap : libérer le curseur
-- Les boutons à droite permettent aussi de rejoindre directement une zone
+- Navigation latérale : accès direct aux cinq zones, y compris sur écran tactile
 
-## Première étape livrée
+## Contenu
 
-- Scène Three.js avec océan, île flottante, végétation, ciel et bâtiments
-- Personnage 3D provisoire et caméra de suivi à la troisième personne
-- Déplacement clavier avec limite de l'île
-- Panneaux de navigation et fiches des cinq zones
-- Interface responsive et réduction des animations CSS
+- Headquarters : présentation et spécialités
+- Projects Lab : Logika, MEDSEN, Tek-Tegui et Logidoo
+- Tech Laboratory : Angular, TypeScript, JavaScript, Java, Spring Boot, NestJS, Flutter et MySQL
+- Career Center : expériences et formations reprises du portfolio existant
+- Contact Portal : email, GitHub et CV
 
-## Suite prévue
+Les liens de contact et le CV pointent vers les ressources présentes dans le dépôt ou le profil GitHub.
 
-1. Remplacer le personnage et les bâtiments provisoires par des modèles GLB optimisés.
-2. Ajouter des collisions précises, des animations de marche et des interactions par proximité.
-3. Enrichir les fiches projets, compétences, expériences et contact à partir du contenu validé du portfolio.
-4. Ajouter une navigation alternative complète et un mode mobile tactile.
-5. Tester le build et les performances avant de préparer le déploiement.
+## Vérification
 
-L'application n'est pas encore configurée comme racine de déploiement Vercel : la production actuelle n'est donc pas impactée.
+```bash
+npm run build:production
+```
+
+Une intégration continue GitHub Actions exécute également le build de production à chaque modification de cette application sur la branche de travail et lors d'une pull request vers main.
+
+## Déploiement Vercel
+
+Le fichier `vercel.json` à la racine configure cette branche pour installer et construire l’application depuis `developer-island/`, puis publier `developer-island/dist/developer-island/browser`.
+
+Pour garder le site historique intact, ne fusionner cette configuration sur la branche de production qu’au moment où tu souhaites remplacer le portfolio actuel. Les assets 3D finaux (personnage, bâtiments et textures) restent à intégrer : les formes actuelles sont des éléments provisoires générés par Three.js.
