@@ -314,44 +314,194 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   private createIsland(): void {
     if (!this.scene) return;
-    const rock = new THREE.Mesh(
-      new THREE.ConeGeometry(15.2, 7.5, 9, 3),
-      new THREE.MeshStandardMaterial({ color: 0x526c68, roughness: 1, flatShading: true })
-    );
-    rock.position.y = -1.7; rock.castShadow = true; rock.receiveShadow = true;
+    const rockMaterial = new THREE.MeshStandardMaterial({ color: 0x263e4c, roughness: 0.94, flatShading: true });
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(15.6, 8.2, 12, 4), rockMaterial);
+    rock.position.y = -1.65;
+    rock.castShadow = true;
+    rock.receiveShadow = true;
     this.scene.add(rock);
 
-    const grass = new THREE.Mesh(
-      new THREE.CylinderGeometry(14.7, 14.7, 0.65, 9),
-      new THREE.MeshStandardMaterial({ color: 0x4c936f, roughness: 1, flatShading: true })
+    const soil = new THREE.Mesh(
+      new THREE.CylinderGeometry(15.05, 15.05, 0.72, 48),
+      new THREE.MeshStandardMaterial({ color: 0x315e50, roughness: 1 })
     );
-    grass.position.y = 1.8; grass.receiveShadow = true; grass.castShadow = true;
+    soil.position.y = 1.76;
+    soil.receiveShadow = true;
+    this.scene.add(soil);
+
+    const grass = new THREE.Mesh(
+      new THREE.CircleGeometry(15.02, 64),
+      new THREE.MeshStandardMaterial({ color: 0x72a879, roughness: 1 })
+    );
+    grass.rotation.x = -Math.PI / 2;
+    grass.position.y = 2.125;
+    grass.receiveShadow = true;
     this.scene.add(grass);
 
-    const path = new THREE.Mesh(
-      new THREE.RingGeometry(2.4, 3.3, 48),
-      new THREE.MeshStandardMaterial({ color: 0xcbbd91, roughness: 1, side: THREE.DoubleSide })
-    );
-    path.rotation.x = -Math.PI / 2; path.position.y = 2.14;
-    this.scene.add(path);
+    const pathMaterial = new THREE.MeshStandardMaterial({ color: 0xc5b995, roughness: 1 });
+    for (const zone of this.zones.slice(1)) {
+      const length = Math.sqrt(zone.position.x ** 2 + zone.position.z ** 2);
+      const path = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.045, length - 2.1), pathMaterial);
+      path.position.set(zone.position.x * 0.5, 2.16, zone.position.z * 0.5);
+      path.rotation.y = Math.atan2(zone.position.x, zone.position.z);
+      path.receiveShadow = true;
+      this.scene.add(path);
 
-    for (let i = 0; i < 22; i++) {
-      const angle = (i / 22) * Math.PI * 2;
-      const radius = 10.8 + (i % 3) * 0.7;
-      this.createTree(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.75 + (i % 4) * 0.12);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.07, length - 2.1), new THREE.MeshStandardMaterial({ color: 0x3f7669, roughness: 1 }));
+      edge.position.copy(path.position);
+      edge.position.y = 2.13;
+      edge.rotation.y = path.rotation.y;
+      edge.receiveShadow = true;
+      this.scene.add(edge);
+      this.scene.remove(path);
+      this.scene.add(path);
     }
-    this.createClouds();
+
+    const plaza = new THREE.Mesh(
+      new THREE.CircleGeometry(2.5, 48),
+      new THREE.MeshStandardMaterial({ color: 0xd4c9a8, roughness: 1 })
+    );
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.y = 2.17;
+    this.scene.add(plaza);
+
+    const plazaRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.55, 2.72, 64),
+      new THREE.MeshStandardMaterial({ color: 0x4e9e98, metalness: 0.35, roughness: 0.5, side: THREE.DoubleSide })
+    );
+    plazaRing.rotation.x = -Math.PI / 2;
+    plazaRing.position.y = 2.18;
+    this.scene.add(plazaRing);
+
+    for (let i = 0; i < 34; i++) {
+      const angle = (i / 34) * Math.PI * 2  private createZones(): void {
+    if (!this.scene) return;
+    const materials = {
+      dark: new THREE.MeshStandardMaterial({ color: 0x102a3b, roughness: 0.42, metalness: 0.28 }),
+      glass: new THREE.MeshStandardMaterial({ color: 0x55c9c4, roughness: 0.22, metalness: 0.35, transparent: true, opacity: 0.72 }),
+      light: new THREE.MeshStandardMaterial({ color: 0xdce9e5, roughness: 0.72 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xd6ad72, metalness: 0.55, roughness: 0.32 }),
+      glow: new THREE.MeshStandardMaterial({ color: 0x66e4dc, emissive: 0x168f8b, emissiveIntensity: 0.55, roughness: 0.3 })
+    };
+
+    for (const zone of this.zones) {
+      const group = new THREE.Group();
+      const platform = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.65, 2.9, 0.38, 32),
+        new THREE.MeshStandardMaterial({ color: 0x183e49, metalness: 0.38, roughness: 0.42 })
+      );
+      platform.position.y = 2.34;
+      platform.castShadow = true;
+      platform.receiveShadow = true;
+      group.add(platform);
+
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(2.48, 0.055, 8, 48), materials.glow);
+      trim.rotation.x = Math.PI / 2;
+      trim.position.y = 2.56;
+      group.add(trim);
+
+      if (zone.id === 'home') {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.28, 2.5), materials.dark);
+        base.position.y = 2.66;
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(1.65, 2.35, 1.65), materials.glass);
+        tower.position.y = 3.95;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45, 0.7, 4), materials.dark);
+        roof.position.y = 5.48;
+        roof.rotation.y = Math.PI / 4;
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.25, 8), materials.gold);
+        mast.position.y = 6.45;
+        group.add(base, tower, roof, mast);
+      } else if (zone.id === 'projects') {
+        const lab = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.65, 2.15), materials.dark);
+        lab.position.y = 3.58;
+        const glassFront = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.25, 0.08), materials.glass);
+        glassFront.position.set(0, 3.65, 1.12);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 2.35), materials.gold);
+        roof.position.y = 4.48;
+        const sideWing = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.95, 1.1), materials.light);
+        sideWing.position.set(1.75, 3.25, -0.15);
+        group.add(lab, glassFront, roof, sideWing);
+        for (let i = 0; i < 3; i++) {
+          const window = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.65, 0.05), materials.glow);
+          window.position.set(-0.75 + i * 0.75, 3.55, 1.18);
+          group.add(window);
+        }
+      } else if (zone.id === 'tech') {
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.05, 2.9, 12), materials.dark);
+        core.position.y = 4.0;
+        const serverMaterials = [materials.glow, materials.gold, materials.glass];
+        for (let i = 0; i < 4; i++) {
+          const rack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.65, 0.42), serverMaterials[i % serverMaterials.length]);
+          const angle = (i / 4) * Math.PI * 2;
+          rack.position.set(Math.cos(angle) * 1.35, 3.45, Math.sin(angle) * 1.35);
+          group.add(rack);
+        }
+        const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.07, 1.65, 8), materials.gold);
+        antenna.position.y = 6.25;
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.045, 8, 40), materials.glow);
+        halo.position.y = 5.05;
+        halo.rotation.x = Math.PI / 2;
+        group.add(core, antenna, halo);
+      } else if (zone.id === 'journey') {
+        const hall = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.65, 1.8), materials.light);
+        hall.position.y = 3.58;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.85, 0.8, 4), materials.dark);
+        roof.position.y = 4.8;
+        roof.rotation.y = Math.PI / 4;
+        const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.12, 32), materials.gold);
+        clock.rotation.x = Math.PI / 2;
+        clock.position.set(0, 4.05, 0.98);
+        const clockHand = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.38, 0.05), materials.dark);
+        clockHand.position.set(0, 4.05, 1.06);
+        group.add(hall, roof, clock, clockHand);
+        for (let i = 0; i < 3; i++) {
+          const milestone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.9 + i * 0.25, 10), materials.glow);
+          milestone.position.set(-1.75 + i * 1.75, 2.98 + i * 0.12, -1.55);
+          group.add(milestone);
+        }
+      } else {
+        const portalBase = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 0.28, 32), materials.dark);
+        portalBase.position.y = 2.72;
+        const portal = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.16, 16, 64), materials.glow);
+        portal.position.set(0, 4.05, 0);
+        const portalInner = new THREE.Mesh(new THREE.TorusGeometry(0.83, 0.035, 8, 48), materials.gold);
+        portalInner.position.set(0, 4.05, 0.03);
+        const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.5, 0.28), materials.light);
+        leftPillar.position.set(-1.42, 3.85, 0);
+        const rightPillar = leftPillar.clone();
+        rightPillar.position.x = 1.42;
+        group.add(portalBase, portal, portalInner, leftPillar, rightPillar);
+      }
+
+      const beacon = new THREE.PointLight(zone.color, 3.5, 7);
+      beacon.position.y = 5.7;
+      group.add(beacon);
+      group.position.set(zone.position.x, 0, zone.position.z);
+      group.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+        }
+      });
+      this.scene.add(group);
+    }
   }
 
-  private createTree(x: number, z: number, scale: number): void {
-    if (!this.scene) return;
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.1 * scale, 6), new THREE.MeshStandardMaterial({ color: 0x76513b }));
-    trunk.position.set(x, 2.65 + 0.55 * scale, z);
+ylinderGeometry(0.13 * scale, 0.2 * scale, 1.15 * scale, 7),
+      new THREE.MeshStandardMaterial({ color: 0x684a38, roughness: 1 })
+    );
+    trunk.position.set(x, 2.125 + 0.57 * scale, z);
     trunk.castShadow = true;
-    const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.85 * scale, 2.1 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x286b5a, roughness: 1, flatShading: true }));
-    leaves.position.set(x, 3.8 * scale + 2.5, z);
-    leaves.castShadow = true;
-    this.scene.add(trunk, leaves);
+
+    const foliageMaterial = new THREE.MeshStandardMaterial({ color: 0x286b55, roughness: 1, flatShading: true });
+    const lower = new THREE.Mesh(new THREE.ConeGeometry(0.95 * scale, 1.55 * scale, 8), foliageMaterial);
+    lower.position.set(x, 2.125 + 1.25 * scale, z);
+    const middle = new THREE.Mesh(new THREE.ConeGeometry(0.72 * scale, 1.35 * scale, 8), foliageMaterial);
+    middle.position.set(x, 2.125 + 2.05 * scale, z);
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.48 * scale, 1.1 * scale, 8), foliageMaterial);
+    top.position.set(x, 2.125 + 2.75 * scale, z);
+    lower.castShadow = middle.castShadow = top.castShadow = true;
+    this.scene.add(trunk, lower, middle, top);
   }
 
   private createClouds(): void {
