@@ -238,7 +238,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.hasStarted = true;
     this.activeZone = zone;
     if (this.player) {
-      this.player.position.set(zone.position.x + 2.2, 0.35, zone.position.z + 2.2);
+      this.player.position.set(zone.position.x + 2.2, 2.12, zone.position.z + 2.2);
       this.yaw = Math.atan2(zone.position.x - this.player.position.x, zone.position.z - this.player.position.z);
     }
   }
