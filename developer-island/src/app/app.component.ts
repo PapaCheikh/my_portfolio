@@ -106,6 +106,8 @@ interface IslandZone {
           <div class="key-row"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd><span>Se déplacer</span></div>
           <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Alternative clavier</span></div>
           <div class="key-row"><kbd>SOURIS</kbd><span>Orienter la caméra après avoir cliqué sur la scène</span></div>
+          <div class="key-row"><kbd>SHIFT</kbd><span>Courir</span></div>
+          <div class="key-row"><kbd>ESPACE</kbd><span>Sauter</span></div>
           <div class="key-row"><kbd>E</kbd><span>Découvrir la zone la plus proche</span></div>
           <div class="key-row"><kbd>ESC</kbd><span>Libérer la souris</span></div>
         </section>
@@ -113,7 +115,7 @@ interface IslandZone {
 
       <footer class="hud-footer">
         <span><i></i> WORLD ONLINE</span>
-        <span>WASD / ZQSD <b>·</b> MOUSE <b>·</b> E TO INTERACT</span>
+        <span>WASD / ZQSD <b>·</b> SHIFT RUN <b>·</b> SPACE JUMP <b>·</b> E INTERACT</span>
         <span>BUILT WITH ANGULAR + THREE.JS</span>
       </footer>
       <div class="crosshair" aria-hidden="true">+</div>
@@ -172,6 +174,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private scene?: THREE.Scene;
   private camera?: THREE.PerspectiveCamera;
   private player?: THREE.Group;
+  private leftArm?: THREE.Group;
+  private rightArm?: THREE.Group;
+  private leftLeg?: THREE.Group;
+  private rightLeg?: THREE.Group;
+  private verticalVelocity = 0;
+  private isGrounded = true;
+  private walkClock = 0;
   private animationFrame = 0;
   private readonly clock = new THREE.Clock();
   private readonly keys = new Set<string>();
@@ -182,9 +191,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private readonly driftingClouds: THREE.Group[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
-    if (['w', 'a', 's', 'd', 'z', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
+    if (['w', 'a', 's', 'd', 'z', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'].includes(key)) event.preventDefault();
     this.keys.add(key);
     if (key === 'e' && !event.repeat) this.discoverNearestZone();
+    if (key === ' ' && !event.repeat && this.isGrounded) { this.verticalVelocity = 7.2; this.isGrounded = false; }
     if (key === 'escape') document.exitPointerLock?.();
   };
   private readonly onKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.key.toLowerCase()); };
@@ -652,6 +662,31 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     visor.position.set(0, 1.87, 0.24);
     const pack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.62, 0.22), new THREE.MeshStandardMaterial({ color: 0x1b5360 }));
     pack.position.set(0, 1.1, -0.35);
+    this.leftArm = new THREE.Group();
+    this.rightArm = new THREE.Group();
+    this.leftLeg = new THREE.Group();
+    this.rightLeg = new THREE.Group();
+    const limb = (length: number, radius: number, material: THREE.Material): THREE.Mesh => {
+      const part = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 4, 8), material);
+      part.position.y = -length * 0.38;
+      part.castShadow = true;
+      return part;
+    };
+    this.leftArm.position.set(-0.43, 1.48, 0);
+    this.rightArm.position.set(0.43, 1.48, 0);
+    this.leftArm.add(limb(0.48, 0.115, suit));
+    this.rightArm.add(limb(0.48, 0.115, suit));
+    this.leftLeg.position.set(-0.17, 0.83, 0);
+    this.rightLeg.position.set(0.17, 0.83, 0);
+    this.leftLeg.add(limb(0.58, 0.14, suit));
+    this.rightLeg.add(limb(0.58, 0.14, suit));
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.15, 0.42), accent);
+    const secondBoot = boot.clone();
+    boot.position.set(0, -0.68, 0.08);
+    secondBoot.position.copy(boot.position);
+    this.leftLeg.add(boot);
+    this.rightLeg.add(secondBoot);
+    this.player.add(this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
     this.player.add(body, head, visor, pack);
     this.player.position.set(0, 2.12, 4);
     this.scene.add(this.player);
@@ -694,15 +729,43 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const backward = this.keys.has('s') || this.keys.has('arrowdown');
     const left = this.keys.has('a') || this.keys.has('q') || this.keys.has('arrowleft');
     const right = this.keys.has('d') || this.keys.has('arrowright');
+    const moving = forward || backward || left || right;
+    const sprinting = this.keys.has('shift');
     const move = new THREE.Vector3(Number(right) - Number(left), 0, Number(backward) - Number(forward));
     if (move.lengthSq() > 0) {
       move.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.cameraYaw);
-      this.player.position.addScaledVector(move, delta * 5);
+      this.player.position.addScaledVector(move, delta * (sprinting ? 8.2 : 5.1));
       this.yaw = Math.atan2(move.x, move.z);
-      this.player.rotation.y = this.yaw;
-      const radius = Math.hypot(this.player.position.x, this.player.position.z);
-      if (radius > 12.8) this.player.position.setLength(12.8);
+      this.player.rotation.y = THREE.MathUtils.damp(this.player.rotation.y, this.yaw, 12, delta);
+    }
+    const radius = Math.hypot(this.player.position.x, this.player.position.z);
+    if (radius > 12.35) {
+      this.player.position.x *= 12.35 / radius;
+      this.player.position.z *= 12.35 / radius;
+    }
+    this.verticalVelocity -= 18 * delta;
+    this.player.position.y += this.verticalVelocity * delta;
+    if (this.player.position.y <= 2.12) {
       this.player.position.y = 2.12;
+      this.verticalVelocity = 0;
+      this.isGrounded = true;
+    }
+    if (moving && this.isGrounded) {
+      this.walkClock += delta * (sprinting ? 13 : 8.5);
+      const swing = Math.sin(this.walkClock) * (sprinting ? 0.72 : 0.48);
+      if (this.leftLeg) this.leftLeg.rotation.x = swing;
+      if (this.rightLeg) this.rightLeg.rotation.x = -swing;
+      if (this.leftArm) this.leftArm.rotation.x = -swing * 0.72;
+      if (this.rightArm) this.rightArm.rotation.x = swing * 0.72;
+    } else {
+      if (this.leftLeg) this.leftLeg.rotation.x = THREE.MathUtils.damp(this.leftLeg.rotation.x, 0, 10, delta);
+      if (this.rightLeg) this.rightLeg.rotation.x = THREE.MathUtils.damp(this.rightLeg.rotation.x, 0, 10, delta);
+      if (this.leftArm) this.leftArm.rotation.x = THREE.MathUtils.damp(this.leftArm.rotation.x, 0, 8, delta);
+      if (this.rightArm) this.rightArm.rotation.x = THREE.MathUtils.damp(this.rightArm.rotation.x, 0, 8, delta);
+    }
+    if (!this.isGrounded) {
+      if (this.leftArm) this.leftArm.rotation.x = -0.65;
+      if (this.rightArm) this.rightArm.rotation.x = -0.65;
     }
   }
 }
