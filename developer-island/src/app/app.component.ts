@@ -16,7 +16,7 @@ interface IslandZone {
   standalone: true,
   template: `
     <main class="experience">
-      <canvas #sceneCanvas class="scene" aria-label="Île 3D interactive. Utilisez ZQSD ou WASD pour vous déplacer."></canvas>
+      <canvas #sceneCanvas class="scene" tabindex="0" (click)="lockPointer()" aria-label="Île 3D interactive. Utilisez ZQSD ou WASD pour vous déplacer. Cliquez pour capturer la souris."></canvas>
       <div class="vignette" aria-hidden="true"></div>
 
       <header class="topbar">
@@ -44,7 +44,49 @@ interface IslandZone {
           <p class="eyebrow"><span></span> ISLAND LOCATION</p>
           <h2>{{ zone.title }}</h2>
           <p>{{ zone.description }}</p>
-          <div class="zone-action">{{ zone.id === 'contact' ? 'LET’S CONNECT' : 'ZONE DISCOVERED' }} <span>↗</span></div>
+          @switch (zone.id) {
+            @case ('home') {
+              <div class="detail-list">
+                <span>FULL-STACK DEVELOPER</span>
+                <span>ANGULAR · TYPESCRIPT · JAVA · SPRING BOOT</span>
+                <span>FRANCE</span>
+              </div>
+            }
+            @case ('projects') {
+              <div class="detail-list">
+                <span><b>LOGIKA</b> — plateforme d’archivage</span>
+                <span><b>MEDSEN</b> — plateforme e-santé IHE</span>
+                <span><b>TEK-TEGUI</b> — application mobile</span>
+                <span><b>LOGIDOO</b> — projet mobile</span>
+              </div>
+            }
+            @case ('tech') {
+              <div class="skill-tags">
+                @for (skill of ['Angular', 'TypeScript', 'JavaScript', 'Java', 'Spring Boot', 'NestJS', 'Flutter', 'MySQL']; track skill) {
+                  <span>{{ skill }}</span>
+                }
+              </div>
+            }
+            @case ('journey') {
+              <div class="detail-list">
+                <span><b>2025 — aujourd’hui</b> · PublishMark</span>
+                <span><b>2024 — 2025</b> · MEDSEN</span>
+                <span><b>2023 — 2024</b> · Team-X Group</span>
+                <span><b>2024</b> · Diplôme d’ingénieur, ESP Dakar</span>
+                <span><b>En cours</b> · MSc1, EPSI</span>
+              </div>
+            }
+            @case ('contact') {
+              <div class="contact-actions">
+                <a href="mailto:gningue.cheikh98@gmail.com">M’envoyer un email ↗</a>
+                <a href="https://github.com/PapaCheikh" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <a href="https://raw.githubusercontent.com/PapaCheikh/my_portfolio/main/assets/CV_Papa_Cheikh_GNINGUE.pdf" target="_blank" rel="noopener noreferrer">Consulter mon CV ↗</a>
+              </div>
+            }
+          }
+          @if (zone.id !== 'contact') {
+            <div class="zone-action">ZONE DISCOVERED <span>↗</span></div>
+          }
         }
       </aside>
 
@@ -100,6 +142,9 @@ interface IslandZone {
     .zone-nav { position:absolute; z-index:3; right:5vw; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:7px; width:178px; }
     .zone-nav button { display:flex; align-items:center; gap:13px; padding:12px 13px; color:#d5e0e5; border:1px solid transparent; background:rgba(4,17,28,.5); text-align:left; font:500 11px 'Space Grotesk'; cursor:pointer; backdrop-filter:blur(10px); transition:.2s; }.zone-nav button:hover,.zone-nav button.selected { border-color:#66e4dc70; background:rgba(9,39,48,.85); color:var(--cyan); }.nav-index { color:#6b8794; font-size:9px; }
     .zone-card,.help-panel { position:absolute; z-index:4; right:5vw; bottom:100px; width:min(340px,88vw); padding:25px; border:1px solid #66e4dc55; background:rgba(5,19,30,.9); backdrop-filter:blur(20px); opacity:0; transform:translateY(12px); pointer-events:none; transition:.25s; }.zone-card.visible,.help-panel { opacity:1; transform:none; pointer-events:auto; }.zone-card h2,.help-panel h2 { font-size:30px; margin:0 0 10px; }.zone-card>p:not(.eyebrow) { color:#aebfc8; font-size:13px; line-height:1.7; }.zone-action { color:var(--cyan); margin-top:24px; }.zone-action span { margin-left:12px; }
+    .detail-list { display:grid; gap:9px; margin-top:20px; color:#b9c9d1; font-size:11px; line-height:1.5; }.detail-list b { color:#f2fbff; font-weight:600; }
+    .skill-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:18px; }.skill-tags span { border:1px solid #66e4dc45; padding:6px 9px; color:#c9e8e7; font-size:10px; }
+    .contact-actions { display:grid; gap:9px; margin-top:20px; }.contact-actions a { display:block; padding:11px 12px; border:1px solid #66e4dc55; color:var(--cyan); text-decoration:none; font:600 10px 'Space Grotesk'; letter-spacing:.5px; }.contact-actions a:hover { background:#66e4dc18; }
     .close-card { position:absolute; top:12px; right:14px; color:#c8d6dd; background:none; border:0; font-size:23px; cursor:pointer; }
     .help-panel { bottom:auto; top:100px; right:5vw; }.help-panel h2 { margin-bottom:22px; }.key-row { display:flex; align-items:center; gap:5px; margin:12px 0; color:#b6c5ce; font-size:11px; }.key-row kbd { min-width:25px; padding:6px 7px; text-align:center; border:1px solid #ffffff30; color:var(--cyan); font:600 9px 'Space Grotesk'; }.key-row span { margin-left:8px; line-height:1.5; }
     .hud-footer { position:absolute; z-index:3; bottom:0; left:0; right:0; height:54px; display:flex; align-items:center; justify-content:space-between; padding:0 5vw; border-top:1px solid rgba(255,255,255,.09); color:#8095a1; font-size:8px; background:rgba(5,16,27,.3); }.hud-footer span:first-child { display:flex; align-items:center; gap:9px; color:#b8c8d0; }.hud-footer b { color:var(--cyan); margin:0 7px; }
@@ -177,7 +222,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   startExploring(): void {
     this.hasStarted = true;
     this.canvasRef.nativeElement.focus();
-    this.canvasRef.nativeElement.requestPointerLock?.();
+    this.lockPointer();
+  }
+
+  lockPointer(): void {
+    if (window.matchMedia('(pointer: fine)').matches) {
+      this.canvasRef.nativeElement.requestPointerLock?.();
+    }
   }
 
   toggleHelp(): void { this.showHelp = !this.showHelp; }
