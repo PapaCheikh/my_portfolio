@@ -361,6 +361,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private yaw = 0;
   private cameraYaw = 0;
   private cameraPitch = 0.28;
+  private cameraDistance = 8.5;
+  private cameraDistanceTarget = 8.5;
+  private cameraTransitionTime = 0;
+  private readonly cameraLookAt = new THREE.Vector3(0, 3.2, 0);
   private resizeObserver?: ResizeObserver;
   private isTouchDevice = false;
   private lastRenderTime = 0;
@@ -508,12 +512,16 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   travelTo(zone: IslandZone): void {
     this.hasStarted = true;
+    this.keys.clear();
+    this.cameraTransitionTime = 1.45;
+    this.cameraDistanceTarget = 6.9;
     this.visitedZones.add(zone.id);
     this.interactionMessage = `${zone.label} visité. Explore le terminal et récupère son fragment lumineux.`;
     this.activeZone = zone;
     if (this.player) {
       this.player.position.set(zone.position.x + 2.2, 2.12, zone.position.z + 2.2);
       this.yaw = Math.atan2(zone.position.x - this.player.position.x, zone.position.z - this.player.position.z);
+      this.player.rotation.y = this.yaw;
     }
   }
 
@@ -1159,14 +1167,23 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       if (cloud.position.x > 34) cloud.position.x = -34;
     }
     if (this.camera && this.player) {
-      const distance = 8.5;
+      if (this.cameraTransitionTime > 0) {
+        this.cameraTransitionTime = Math.max(0, this.cameraTransitionTime - delta);
+        if (this.cameraTransitionTime === 0) this.cameraDistanceTarget = 8.5;
+      }
+      this.cameraDistance = THREE.MathUtils.damp(this.cameraDistance, this.cameraDistanceTarget, 4.5, delta);
       const target = new THREE.Vector3(
-        this.player.position.x - Math.sin(this.cameraYaw) * distance,
+        this.player.position.x - Math.sin(this.cameraYaw) * this.cameraDistance,
         this.player.position.y + 3.5 + this.cameraPitch * 5,
-        this.player.position.z - Math.cos(this.cameraYaw) * distance
+        this.player.position.z - Math.cos(this.cameraYaw) * this.cameraDistance
       );
-      this.camera.position.lerp(target, 1 - Math.exp(-5 * delta));
-      this.camera.lookAt(this.player.position.x, this.player.position.y + 1.1, this.player.position.z);
+      this.camera.position.lerp(target, 1 - Math.exp(-5.5 * delta));
+      const lookTarget = new THREE.Vector3(this.player.position.x, this.player.position.y + 1.1, this.player.position.z);
+      this.cameraLookAt.lerp(lookTarget, 1 - Math.exp(-7 * delta));
+      this.camera.lookAt(this.cameraLookAt);
+      const cinematicFov = this.cameraTransitionTime > 0 ? 51 : 55;
+      this.camera.fov = THREE.MathUtils.damp(this.camera.fov, cinematicFov, 3.5, delta);
+      this.camera.updateProjectionMatrix();
     }
     if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
   };
