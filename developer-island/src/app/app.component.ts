@@ -364,6 +364,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private lastPointerX = 0;
   private lastPointerY = 0;
   private readonly driftingClouds: THREE.Group[] = [];
+  private readonly oceanRipples: THREE.Mesh[] = [];
   private readonly dataCores: DataCore[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     // The terminal is modal: Escape closes it, while gameplay shortcuts stay disabled behind it.
@@ -640,6 +641,24 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     waterline.position.y = -1.5;
     waterline.castShadow = true;
     this.scene.add(waterline);
+
+    // Soft concentric wave rings add movement around the floating island without a costly water shader.
+    for (let i = 0; i < 5; i++) {
+      const material = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0x9bece2 : 0x72cbd0,
+        transparent: true,
+        opacity: 0.28,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const ripple = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 48), material);
+      ripple.rotation.x = -Math.PI / 2;
+      ripple.position.set(0, -3.92 + i * 0.012, 0);
+      ripple.userData.phase = i / 5;
+      ripple.scale.setScalar(15.8 + i * 0.72);
+      this.scene.add(ripple);
+      this.oceanRipples.push(ripple);
+    }
   }
 
   private createIsland(): void {
@@ -1063,6 +1082,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.lastRenderTime = now;
     const delta = Math.min(this.clock.getDelta(), 0.04);
     this.updatePlayer(delta);
+    for (const ripple of this.oceanRipples) {
+      const phase = (ripple.userData.phase + delta * 0.075) % 1;
+      ripple.userData.phase = phase;
+      const scale = 15.5 + phase * 7.5;
+      ripple.scale.setScalar(scale);
+      const material = ripple.material as THREE.MeshBasicMaterial;
+      material.opacity = (1 - phase) * 0.22;
+    }
     for (let i = 0; i < this.dataCores.length; i++) {
       const core = this.dataCores[i];
       if (!this.collectedData.has(core.zoneId)) {
