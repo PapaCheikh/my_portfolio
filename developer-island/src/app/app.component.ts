@@ -292,6 +292,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private readonly driftingClouds: THREE.Group[] = [];
   private readonly dataCores: DataCore[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    // The terminal is a modal interface: gameplay shortcuts must not fire behind it.
+    if (this.interiorZone) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'z', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'].includes(key)) event.preventDefault();
     this.keys.add(key);
@@ -300,6 +304,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     if (key === 'escape') document.exitPointerLock?.();
   };
   private readonly onKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.key.toLowerCase()); };
+  private readonly onWindowBlur = (): void => { this.keys.clear(); };
+  private readonly onVisibilityChange = (): void => {
+    if (document.visibilityState !== 'visible') this.keys.clear();
+  };
   private readonly onMouseMove = (event: MouseEvent): void => {
     if (document.pointerLockElement !== this.canvasRef?.nativeElement) return;
     this.cameraYaw -= event.movementX * 0.0025;
@@ -310,6 +318,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.initScene();
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onWindowBlur);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     window.addEventListener('mousemove', this.onMouseMove);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.canvasRef.nativeElement);
@@ -320,6 +330,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     cancelAnimationFrame(this.animationFrame);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onWindowBlur);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     window.removeEventListener('mousemove', this.onMouseMove);
     this.resizeObserver?.disconnect();
     this.renderer?.dispose();
@@ -361,6 +373,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   enterZone(zone: IslandZone): void {
     this.hasStarted = true;
     this.activeZone = null;
+    this.keys.clear();
     this.interiorZone = zone;
     this.visitedZones.add(zone.id);
     this.interactionMessage = `${zone.label} exploré. Continue ta mission.`;
