@@ -176,17 +176,17 @@ interface DataCore {
         </section>
       }
 
-      <section class="mission-panel">
+      <section class="mission-panel" aria-label="Progression de l’exploration">
         <div class="mission-heading"><span>MISSION PRINCIPALE</span><b>{{ visitedZones.size }} / 05</b></div>
         <p>Explore les cinq secteurs de Developer Island</p>
-        <div class="mission-progress"><span [style.width.%]="visitedZones.size * 20"></span></div>
+        <div class="mission-progress" role="progressbar" aria-label="Zones explorées" aria-valuemin="0" aria-valuemax="5" [attr.aria-valuenow]="visitedZones.size"><span [style.width.%]="visitedZones.size * 20"></span></div>
         <div class="mission-collect">Fragments de données <b>{{ collectedData.size }} / 05</b></div>
-        <small>{{ interactionMessage }}</small>
+        <small role="status" aria-live="polite" aria-atomic="true">{{ interactionMessage }}</small>
       </section>
 
       <nav class="zone-nav" aria-label="Navigation des zones">
         @for (zone of zones; track zone.id) {
-          <button type="button" [class.selected]="activeZone?.id === zone.id" (click)="travelTo(zone)" [attr.aria-label]="'Découvrir ' + zone.label">
+          <button type="button" [class.selected]="activeZone?.id === zone.id" [attr.aria-current]="activeZone?.id === zone.id ? 'location' : null" (click)="travelTo(zone)" [attr.aria-label]="'Découvrir ' + zone.label">
             <span class="nav-index">0{{ $index + 1 }}</span>{{ zone.label }}
           </button>
         }
