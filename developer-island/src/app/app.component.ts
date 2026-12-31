@@ -21,7 +21,7 @@ interface DataCore {
   standalone: true,
   template: `
     <main class="experience">
-      <canvas #sceneCanvas class="scene" tabindex="0" (click)="lockPointer()" (pointerdown)="onCanvasPointerDown($event)" (pointermove)="onCanvasPointerMove($event)" (pointerup)="onCanvasPointerUp($event)" (pointercancel)="onCanvasPointerUp($event)" aria-label="Île 3D interactive. Utilisez ZQSD ou WASD pour vous déplacer. Sur écran tactile, faites glisser un doigt sur la scène pour orienter la caméra."></canvas>
+      <canvas #sceneCanvas class="scene" tabindex="0" (click)="lockPointer()" (pointerdown)="onCanvasPointerDown($event)" (pointermove)="onCanvasPointerMove($event)" (pointerup)="onCanvasPointerUp($event)" (pointercancel)="onCanvasPointerUp($event)" (lostpointercapture)="onCanvasPointerUp($event)" aria-label="Île 3D interactive. Utilisez ZQSD ou WASD pour vous déplacer. Sur écran tactile, faites glisser un doigt sur la scène pour orienter la caméra."></canvas>
       <div class="vignette" aria-hidden="true"></div>
 
       <header class="topbar">
@@ -216,10 +216,10 @@ interface DataCore {
       <div class="touch-controls" [class.visible]="hasStarted" aria-label="Commandes tactiles">
         <span class="touch-camera-hint">GLISSER SUR LA SCÈNE · ORIENTER</span>
         <div class="touch-dpad">
-          <button type="button" aria-label="Avancer" (pointerdown)="pressTouch('w', $event)" (pointerup)="releaseTouch('w', $event)" (pointercancel)="releaseTouch('w', $event)">↑</button>
-          <button type="button" aria-label="Aller à gauche" (pointerdown)="pressTouch('a', $event)" (pointerup)="releaseTouch('a', $event)" (pointercancel)="releaseTouch('a', $event)">←</button>
-          <button type="button" aria-label="Reculer" (pointerdown)="pressTouch('s', $event)" (pointerup)="releaseTouch('s', $event)" (pointercancel)="releaseTouch('s', $event)">↓</button>
-          <button type="button" aria-label="Aller à droite" (pointerdown)="pressTouch('d', $event)" (pointerup)="releaseTouch('d', $event)" (pointercancel)="releaseTouch('d', $event)">→</button>
+          <button type="button" aria-label="Avancer" (pointerdown)="pressTouch('w', $event)" (pointerup)="releaseTouch('w', $event)" (pointercancel)="releaseTouch('w', $event)" (lostpointercapture)="releaseTouch('w', $event)">↑</button>
+          <button type="button" aria-label="Aller à gauche" (pointerdown)="pressTouch('a', $event)" (pointerup)="releaseTouch('a', $event)" (pointercancel)="releaseTouch('a', $event)" (lostpointercapture)="releaseTouch('a', $event)">←</button>
+          <button type="button" aria-label="Reculer" (pointerdown)="pressTouch('s', $event)" (pointerup)="releaseTouch('s', $event)" (pointercancel)="releaseTouch('s', $event)" (lostpointercapture)="releaseTouch('s', $event)">↓</button>
+          <button type="button" aria-label="Aller à droite" (pointerdown)="pressTouch('d', $event)" (pointerup)="releaseTouch('d', $event)" (pointercancel)="releaseTouch('d', $event)" (lostpointercapture)="releaseTouch('d', $event)">→</button>
         </div>
         <div class="touch-actions">
           <button type="button" aria-label="Sauter" (pointerdown)="touchJump($event)">SAUT</button>
@@ -353,10 +353,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     if (key === 'escape') document.exitPointerLock?.();
   };
   private readonly onKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.key.toLowerCase()); };
-  private readonly onWindowBlur = (): void => { this.keys.clear(); };
+  private readonly onWindowBlur = (): void => { this.keys.clear(); this.cameraPointerId = null; };
   private readonly onVisibilityChange = (): void => {
     if (document.visibilityState !== 'visible') {
       this.keys.clear();
+      this.cameraPointerId = null;
       cancelAnimationFrame(this.animationFrame);
       this.animationFrame = 0;
       return;
