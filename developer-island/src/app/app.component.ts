@@ -293,6 +293,31 @@ interface DataCore {
       .help-panel { top:64px; }
       .interior-window { max-height:calc(100dvh - 24px); padding:18px 16px; }
     }
+    @media(max-width:760px) {
+      .zone-card,.help-panel {
+        max-height:calc(100dvh - 190px);
+        overflow-y:auto;
+        overscroll-behavior:contain;
+        padding:20px;
+      }
+      .zone-card { bottom:calc(190px + env(safe-area-inset-bottom)); }
+      .help-panel { top:calc(78px + env(safe-area-inset-top)); }
+      .close-card,.zone-nav button,.sound-button,.primary-button,.enter-zone-button,.terminal-footer button {
+        min-height:44px;
+      }
+      .touch-dpad button,.touch-actions button { min-width:44px; min-height:44px; }
+      .touch-controls { bottom:calc(54px + env(safe-area-inset-bottom)); }
+      .hud-footer { padding-bottom:env(safe-area-inset-bottom); }
+      .interior-overlay { padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); }
+      .interior-window { max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior:contain; }
+    }
+    @media(max-width:760px) and (max-height:520px) {
+      .zone-card { bottom:calc(92px + env(safe-area-inset-bottom)); max-height:calc(100dvh - 150px); }
+      .help-panel { max-height:calc(100dvh - 78px - env(safe-area-inset-top)); }
+      .touch-controls { bottom:calc(48px + env(safe-area-inset-bottom)); }
+      .interior-overlay { padding:8px; }
+      .interior-window { max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
   `]
 })
