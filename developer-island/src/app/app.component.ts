@@ -953,6 +953,43 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         group.add(portalBase, portal, portalInner, leftPillar, rightPillar);
       }
 
+      // Four compact wayfinding pylons give each district a finished architectural base.
+      const pylonMaterial = new THREE.MeshStandardMaterial({
+        color: 0x294653, metalness: 0.58, roughness: 0.34
+      });
+      const pylonGlow = new THREE.MeshStandardMaterial({
+        color: zone.color, emissive: zone.color, emissiveIntensity: 1.15,
+        metalness: 0.25, roughness: 0.28
+      });
+      for (let i = 0; i < 4; i++) {
+        const angle = Math.PI / 4 + i * Math.PI / 2;
+        const x = Math.cos(angle) * 2.12;
+        const z = Math.sin(angle) * 2.12;
+        const pylon = new THREE.Group();
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.16, 8), pylonMaterial);
+        foot.position.y = 2.62;
+        const column = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.12), pylonMaterial);
+        column.position.y = 2.91;
+        const marker = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.09, 0.2), pylonGlow);
+        marker.position.y = 3.18;
+        pylon.add(foot, column, marker);
+        pylon.position.set(x, 0, z);
+        group.add(pylon);
+      }
+
+      // Thin luminous inlays visually connect the building to its circular platform.
+      const inlayMaterial = new THREE.MeshStandardMaterial({
+        color: zone.color, emissive: zone.color, emissiveIntensity: 0.7,
+        roughness: 0.35, metalness: 0.35
+      });
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.035, 0.075), inlayMaterial);
+        inlay.position.set(Math.cos(angle) * 2.48, 2.56, Math.sin(angle) * 2.48);
+        inlay.rotation.y = -angle;
+        group.add(inlay);
+      }
+
       const beacon = new THREE.PointLight(zone.color, 2.5, 7);
       beacon.position.y = 5.7;
       group.add(beacon);
