@@ -658,7 +658,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       const ripple = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 48), material);
       ripple.rotation.x = -Math.PI / 2;
       ripple.position.set(0, -3.92 + i * 0.012, 0);
-      ripple.userData.phase = i / 5;
+      ripple.userData['phase'] = i / 5;
       ripple.scale.setScalar(15.8 + i * 0.72);
       this.scene.add(ripple);
       this.oceanRipples.push(ripple);
@@ -1139,8 +1139,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const delta = Math.min(this.clock.getDelta(), 0.04);
     this.updatePlayer(delta);
     for (const ripple of this.oceanRipples) {
-      const phase = (ripple.userData.phase + delta * 0.075) % 1;
-      ripple.userData.phase = phase;
+      const phase = (ripple.userData['phase'] + delta * 0.075) % 1;
+      ripple.userData['phase'] = phase;
       const scale = 15.5 + phase * 7.5;
       ripple.scale.setScalar(scale);
       const material = ripple.material as THREE.MeshBasicMaterial;
