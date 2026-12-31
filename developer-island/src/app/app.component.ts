@@ -348,6 +348,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private rightArm?: THREE.Group;
   private leftLeg?: THREE.Group;
   private rightLeg?: THREE.Group;
+  private playerBody?: THREE.Mesh;
+  private playerHead?: THREE.Group;
   private verticalVelocity = 0;
   private isGrounded = true;
   private walkClock = 0;
@@ -1029,13 +1031,58 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const suit = new THREE.MeshStandardMaterial({ color: 0x102b3a, roughness: 0.65 });
     const accent = new THREE.MeshStandardMaterial({ color: 0x66e4dc, emissive: 0x1b8c85, emissiveIntensity: 0.3 });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.75, 4, 8), suit);
-    body.position.y = 1.05; body.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 12), new THREE.MeshStandardMaterial({ color: 0xb77d5e, roughness: 0.8 }));
-    head.position.y = 1.83; head.castShadow = true;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.12), accent);
-    visor.position.set(0, 1.87, 0.24);
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.62, 0.22), new THREE.MeshStandardMaterial({ color: 0x1b5360 }));
+    body.position.y = 1.05;
+    body.castShadow = true;
+    this.playerBody = body;
+
+    // Layered suit details give the explorer a clearer silhouette at a distance.
+    const chestPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.43, 0.42, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x1b5360, metalness: 0.42, roughness: 0.38 })
+    );
+    chestPlate.position.set(0, 1.19, 0.345);
+    const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.105, 0), accent);
+    chestCore.position.set(0, 1.2, 0.425);
+    const belt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.385, 0.385, 0.12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xd6ad72, metalness: 0.68, roughness: 0.3 })
+    );
+    belt.position.y = 0.73;
+
+    this.playerHead = new THREE.Group();
+    this.playerHead.position.y = 1.83;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.29, 20, 16),
+      new THREE.MeshStandardMaterial({ color: 0xb77d5e, roughness: 0.8 })
+    );
+    head.castShadow = true;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.105, 0.13), accent);
+    visor.position.set(0, 0.035, 0.245);
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.292, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42),
+      new THREE.MeshStandardMaterial({ color: 0x17232b, roughness: 0.92 })
+    );
+    hair.position.y = 0.075;
+    const earLeft = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), suit);
+    const earRight = earLeft.clone();
+    earLeft.position.set(-0.285, -0.015, 0);
+    earRight.position.set(0.285, -0.015, 0);
+    this.playerHead.add(head, visor, hair, earLeft, earRight);
+
+    const pack = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.62, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0x1b5360, metalness: 0.35, roughness: 0.48 })
+    );
     pack.position.set(0, 1.1, -0.35);
+    const packLight = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.035), accent);
+    packLight.position.set(0, 1.18, -0.475);
+    const shoulderMaterial = new THREE.MeshStandardMaterial({ color: 0x285365, metalness: 0.4, roughness: 0.42 });
+    const shoulderLeft = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), shoulderMaterial);
+    const shoulderRight = shoulderLeft.clone();
+    shoulderLeft.scale.set(1.15, 0.72, 1);
+    shoulderRight.scale.copy(shoulderLeft.scale);
+    shoulderLeft.position.set(-0.43, 1.48, 0);
+    shoulderRight.position.set(0.43, 1.48, 0);
     this.leftArm = new THREE.Group();
     this.rightArm = new THREE.Group();
     this.leftLeg = new THREE.Group();
@@ -1050,6 +1097,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.rightArm.position.set(0.43, 1.48, 0);
     this.leftArm.add(limb(0.48, 0.115, suit));
     this.rightArm.add(limb(0.48, 0.115, suit));
+    const gloveMaterial = new THREE.MeshStandardMaterial({ color: 0xd6ad72, metalness: 0.32, roughness: 0.5 });
+    const gloveLeft = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), gloveMaterial);
+    const gloveRight = gloveLeft.clone();
+    gloveLeft.position.set(0, -0.53, 0.015);
+    gloveRight.position.copy(gloveLeft.position);
+    this.leftArm.add(gloveLeft);
+    this.rightArm.add(gloveRight);
     this.leftLeg.position.set(-0.17, 0.83, 0);
     this.rightLeg.position.set(0.17, 0.83, 0);
     this.leftLeg.add(limb(0.58, 0.14, suit));
@@ -1061,7 +1115,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.leftLeg.add(boot);
     this.rightLeg.add(secondBoot);
     this.player.add(this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
-    this.player.add(body, head, visor, pack);
+    this.player.add(body, this.playerHead, chestPlate, chestCore, belt, pack, packLight, shoulderLeft, shoulderRight);
     this.player.position.set(0, 2.12, 4);
     this.scene.add(this.player);
   }
@@ -1145,11 +1199,15 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     if (moving && this.isGrounded) {
       this.walkClock += delta * (sprinting ? 13 : 8.5);
       const swing = Math.sin(this.walkClock) * (sprinting ? 0.72 : 0.48);
+      if (this.playerBody) this.playerBody.position.y = 1.05 + Math.abs(Math.sin(this.walkClock * 2)) * (sprinting ? 0.075 : 0.045);
+      if (this.playerHead) this.playerHead.rotation.z = Math.sin(this.walkClock) * 0.045;
       if (this.leftLeg) this.leftLeg.rotation.x = swing;
       if (this.rightLeg) this.rightLeg.rotation.x = -swing;
       if (this.leftArm) this.leftArm.rotation.x = -swing * 0.72;
       if (this.rightArm) this.rightArm.rotation.x = swing * 0.72;
     } else {
+      if (this.playerBody) this.playerBody.position.y = THREE.MathUtils.damp(this.playerBody.position.y, 1.05, 8, delta);
+      if (this.playerHead) this.playerHead.rotation.z = THREE.MathUtils.damp(this.playerHead.rotation.z, 0, 8, delta);
       if (this.leftLeg) this.leftLeg.rotation.x = THREE.MathUtils.damp(this.leftLeg.rotation.x, 0, 10, delta);
       if (this.rightLeg) this.rightLeg.rotation.x = THREE.MathUtils.damp(this.rightLeg.rotation.x, 0, 10, delta);
       if (this.leftArm) this.leftArm.rotation.x = THREE.MathUtils.damp(this.leftArm.rotation.x, 0, 8, delta);
