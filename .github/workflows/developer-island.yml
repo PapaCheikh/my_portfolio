@@ -6,6 +6,7 @@ on:
       - feature/developer-island-3d
     paths:
       - "developer-island/**"
+      - "package.json"
       - ".github/workflows/developer-island.yml"
   pull_request:
     branches:
