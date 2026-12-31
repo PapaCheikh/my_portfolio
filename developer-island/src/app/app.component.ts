@@ -213,6 +213,18 @@ interface DataCore {
         <span>BUILT WITH ANGULAR + THREE.JS</span>
       </footer>
       <div class="crosshair" aria-hidden="true">+</div>
+      <div class="touch-controls" [class.visible]="hasStarted" aria-label="Commandes tactiles">
+        <div class="touch-dpad">
+          <button type="button" aria-label="Avancer" (pointerdown)="pressTouch('w', $event)" (pointerup)="releaseTouch('w', $event)" (pointercancel)="releaseTouch('w', $event)">↑</button>
+          <button type="button" aria-label="Aller à gauche" (pointerdown)="pressTouch('a', $event)" (pointerup)="releaseTouch('a', $event)" (pointercancel)="releaseTouch('a', $event)">←</button>
+          <button type="button" aria-label="Reculer" (pointerdown)="pressTouch('s', $event)" (pointerup)="releaseTouch('s', $event)" (pointercancel)="releaseTouch('s', $event)">↓</button>
+          <button type="button" aria-label="Aller à droite" (pointerdown)="pressTouch('d', $event)" (pointerup)="releaseTouch('d', $event)" (pointercancel)="releaseTouch('d', $event)">→</button>
+        </div>
+        <div class="touch-actions">
+          <button type="button" aria-label="Sauter" (pointerdown)="touchJump($event)">SAUT</button>
+          <button type="button" aria-label="Interagir" (pointerdown)="touchInteract($event)">AGIR</button>
+        </div>
+      </div>
     </main>
   `,
   styles: [`
@@ -249,6 +261,21 @@ interface DataCore {
     .mission-panel { position:absolute; z-index:3; left:5vw; bottom:75px; width:260px; padding:15px 17px; border:1px solid #ffffff24; background:rgba(5,19,30,.76); backdrop-filter:blur(14px); color:#d5e0e5; }.mission-heading,.mission-collect { display:flex; justify-content:space-between; gap:10px; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.mission-heading span { color:var(--cyan); }.mission-heading b,.mission-collect b { color:#f2d5a5; }.mission-panel p { margin:9px 0 10px; color:#b6c5ce; font-size:11px; }.mission-progress { height:3px; background:#ffffff20; }.mission-progress span { display:block; height:100%; background:var(--cyan); transition:width .25s; }.mission-collect { margin-top:12px; color:#9fb1ba; letter-spacing:.3px; }.mission-panel small { display:block; margin-top:9px; color:#8199a4; font-size:9px; line-height:1.45; }
     .interior-overlay { position:absolute; z-index:8; inset:0; display:grid; place-items:center; padding:24px; background:rgba(2,9,16,.78); backdrop-filter:blur(12px); }.interior-window { position:relative; width:min(680px,100%); max-height:85%; overflow:auto; padding:clamp(24px,5vw,48px); border:1px solid #66e4dc75; background:linear-gradient(145deg,rgba(13,40,52,.98),rgba(4,17,28,.98)); box-shadow:0 24px 90px #0009; }.interior-window h2 { margin:0; font-size:clamp(32px,5vw,52px); }.terminal-index { margin:0 0 12px; color:#e4c28e; font:600 9px 'Space Grotesk'; letter-spacing:1.5px; }.terminal-description { max-width:540px; color:#b6c5ce; font-size:13px; line-height:1.7; }.terminal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:25px; }.terminal-grid article { display:grid; gap:10px; padding:16px; border:1px solid #ffffff20; background:#ffffff08; }.terminal-grid article b { color:var(--cyan); font:600 10px 'Space Grotesk'; letter-spacing:1px; }.terminal-grid article small { color:#91a7b2; font-size:10px; line-height:1.55; }.terminal-note { margin-top:18px; color:#8199a4; font-size:10px; line-height:1.6; }.terminal-section-title { margin:25px 0 12px; color:#e7f2f4; font:600 13px 'Space Grotesk'; letter-spacing:.3px; }.terminal-grid article span,.terminal-grid article a { color:#c2d0d6; font-size:12px; line-height:1.6; text-decoration:none; }.terminal-grid article a:hover { color:var(--cyan); }.terminal-timeline { display:grid; gap:0; margin-top:22px; border-left:1px solid #66e4dc70; padding-left:20px; }.terminal-timeline p { display:grid; gap:5px; margin:0 0 17px; }.terminal-timeline b { color:var(--cyan); font:600 10px 'Space Grotesk'; }.terminal-timeline span { color:#c2d0d6; font-size:12px; }.terminal-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:30px; padding-top:18px; border-top:1px solid #ffffff20; color:#a9bac2; font:600 9px 'Space Grotesk'; letter-spacing:1px; }.terminal-footer button { padding:10px 14px; border:0; background:var(--cyan); color:#06202a; font-weight:700; cursor:pointer; }
     @media(max-width:760px) { .mission-panel { left:14px; bottom:122px; width:min(240px,calc(100vw - 28px)); }.interior-overlay { padding:12px; }.interior-window { max-height:90%; padding:24px 18px; }.topbar { height:68px; padding:0 20px; }.top-status { display:none; }.intro { left:24px; top:45%; width:calc(100% - 48px); }.intro h1 { font-size:clamp(48px,13vw,68px); }.intro-copy { max-width:310px; font-size:13px; }.intro-foot { margin-top:35px; }.zone-nav { right:14px; top:auto; bottom:70px; transform:none; width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:230px; gap:4px; }.zone-nav button { padding:8px 9px; font-size:9px; gap:6px; }.nav-index { display:none; }.hud-footer { padding:0 18px; height:44px; font-size:7px; }.hud-footer span:last-child { display:none; }.zone-card { right:14px; bottom:130px; }.help-panel { top:80px; right:14px; }.vignette { background:linear-gradient(90deg,rgba(3,12,22,.82),rgba(3,12,22,.32) 75%),linear-gradient(0deg,rgba(3,12,22,.72),transparent 38%); } }
+    @media(max-width:760px) {
+      .zone-nav { top:78px; bottom:auto; max-width:210px; }
+      .mission-panel { bottom:174px; width:min(220px,calc(100vw - 28px)); }
+      .touch-controls { position:absolute; z-index:5; left:14px; right:14px; bottom:54px; display:flex; align-items:flex-end; justify-content:space-between; opacity:0; pointer-events:none; transition:opacity .2s; touch-action:none; }
+      .touch-controls.visible { opacity:1; pointer-events:auto; }
+      .touch-dpad { display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,42px); gap:5px; }
+      .touch-dpad button,.touch-actions button { border:1px solid #66e4dc75; border-radius:10px; background:rgba(5,19,30,.82); color:#e7f7f5; font:600 16px 'Space Grotesk'; backdrop-filter:blur(8px); touch-action:none; user-select:none; -webkit-user-select:none; }
+      .touch-dpad button:first-child { grid-column:2; }
+      .touch-dpad button:nth-child(2) { grid-column:1; grid-row:2; }
+      .touch-dpad button:nth-child(3) { grid-column:2; grid-row:2; }
+      .touch-dpad button:nth-child(4) { grid-column:3; grid-row:2; }
+      .touch-actions { display:flex; gap:8px; }
+      .touch-actions button { min-width:58px; min-height:48px; padding:0 10px; font-size:10px; letter-spacing:.6px; }
+      .touch-actions button:last-child { background:rgba(102,228,220,.2); color:var(--cyan); }
+    }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
   `]
 })
@@ -289,6 +316,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private cameraYaw = 0;
   private cameraPitch = 0.28;
   private resizeObserver?: ResizeObserver;
+  private isTouchDevice = false;
+  private lastRenderTime = 0;
   private readonly driftingClouds: THREE.Group[] = [];
   private readonly dataCores: DataCore[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -306,7 +335,16 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private readonly onKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.key.toLowerCase()); };
   private readonly onWindowBlur = (): void => { this.keys.clear(); };
   private readonly onVisibilityChange = (): void => {
-    if (document.visibilityState !== 'visible') this.keys.clear();
+    if (document.visibilityState !== 'visible') {
+      this.keys.clear();
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = 0;
+      return;
+    }
+    if (this.renderer && !this.animationFrame) {
+      this.clock.start();
+      this.animationFrame = requestAnimationFrame(this.animate);
+    }
   };
   private readonly onMouseMove = (event: MouseEvent): void => {
     if (document.pointerLockElement !== this.canvasRef?.nativeElement) return;
@@ -354,6 +392,31 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     if (window.matchMedia('(pointer: fine)').matches) {
       this.canvasRef.nativeElement.requestPointerLock?.();
     }
+  }
+
+  pressTouch(key: string, event: PointerEvent): void {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    this.keys.add(key);
+  }
+
+  releaseTouch(key: string, event: PointerEvent): void {
+    this.keys.delete(key);
+    const target = event.currentTarget as HTMLElement;
+    if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
+  }
+
+  touchJump(event: PointerEvent): void {
+    event.preventDefault();
+    if (this.isGrounded) {
+      this.verticalVelocity = 7.2;
+      this.isGrounded = false;
+    }
+  }
+
+  touchInteract(event: PointerEvent): void {
+    event.preventDefault();
+    this.interact();
   }
 
   toggleHelp(): void { this.showHelp = !this.showHelp; }
@@ -444,14 +507,19 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 150);
     this.camera.position.set(0, 7, 12);
 
+    this.isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
     try {
-      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: !this.isTouchDevice,
+        powerPreference: this.isTouchDevice ? 'low-power' : 'high-performance'
+      });
     } catch (error) {
       console.error('WebGL is not available in this browser.', error);
       return;
     }
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isTouchDevice ? 1.25 : 1.7));
+    this.renderer.shadowMap.enabled = !this.isTouchDevice;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -461,7 +529,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.scene.add(hemisphere);
     const sun = new THREE.DirectionalLight(0xffe0b0, 3.2);
     sun.position.set(-15, 25, 12);
-    sun.castShadow = true;
+    sun.castShadow = !this.isTouchDevice;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.left = -25; sun.shadow.camera.right = 25;
     sun.shadow.camera.top = 25; sun.shadow.camera.bottom = -25;
@@ -874,6 +942,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   private animate = (): void => {
     this.animationFrame = requestAnimationFrame(this.animate);
+    const now = performance.now();
+    if (this.isTouchDevice && now - this.lastRenderTime < 1000 / 30) return;
+    this.lastRenderTime = now;
     const delta = Math.min(this.clock.getDelta(), 0.04);
     this.updatePlayer(delta);
     for (let i = 0; i < this.dataCores.length; i++) {
