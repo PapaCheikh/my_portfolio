@@ -341,8 +341,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private readonly driftingClouds: THREE.Group[] = [];
   private readonly dataCores: DataCore[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    // The terminal is a modal interface: gameplay shortcuts must not fire behind it.
-    if (this.interiorZone) return;
+    // The terminal is modal: Escape closes it, while gameplay shortcuts stay disabled behind it.
+    if (this.interiorZone) {
+      if (event.key === 'Escape') {
+        this.interiorZone = null;
+        this.keys.clear();
+      }
+      return;
+    }
     const target = event.target;
     if (target instanceof HTMLElement && target.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
     const key = event.key.toLowerCase();
