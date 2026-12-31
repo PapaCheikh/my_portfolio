@@ -279,6 +279,20 @@ interface DataCore {
       .touch-actions button:last-child { background:rgba(102,228,220,.2); color:var(--cyan); }
     }
     @media(max-width:760px) { .scene { touch-action:none; } }
+    @media(max-width:760px) and (max-height:520px) {
+      .topbar { height:56px; }
+      .zone-nav { top:62px; max-width:260px; }
+      .mission-panel { bottom:126px; width:210px; padding:10px 12px; }
+      .mission-panel p { margin:6px 0 7px; }
+      .mission-collect { margin-top:8px; }
+      .touch-controls { bottom:48px; }
+      .touch-dpad { grid-template-columns:repeat(3,36px); grid-template-rows:repeat(2,34px); gap:4px; }
+      .touch-actions button { min-width:50px; min-height:40px; }
+      .hud-footer { height:38px; }
+      .zone-card { bottom:92px; }
+      .help-panel { top:64px; }
+      .interior-window { max-height:calc(100dvh - 24px); padding:18px 16px; }
+    }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
   `]
 })
