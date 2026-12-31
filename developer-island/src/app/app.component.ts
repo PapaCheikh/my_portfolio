@@ -15,6 +15,13 @@ interface DataCore {
   group: THREE.Group;
   position: THREE.Vector3;
 }
+interface ZoneReveal {
+  group: THREE.Group;
+  rings: THREE.Mesh[];
+  materials: THREE.MeshBasicMaterial[];
+  light: THREE.PointLight;
+  elapsed: number;
+}
 
 @Component({
   selector: 'pcg-root',
@@ -374,6 +381,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private readonly driftingClouds: THREE.Group[] = [];
   private readonly oceanRipples: THREE.Mesh[] = [];
   private readonly dataCores: DataCore[] = [];
+  private readonly zoneReveals: ZoneReveal[] = [];
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     // The terminal is modal: Escape closes it, while gameplay shortcuts stay disabled behind it.
     if (this.interiorZone) {
@@ -515,6 +523,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.keys.clear();
     this.cameraTransitionTime = 1.45;
     this.cameraDistanceTarget = 6.9;
+    this.playZoneReveal(zone);
     this.visitedZones.add(zone.id);
     this.interactionMessage = `${zone.label} visité. Explore le terminal et récupère son fragment lumineux.`;
     this.activeZone = zone;
@@ -530,8 +539,37 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.activeZone = null;
     this.keys.clear();
     this.interiorZone = zone;
+    this.playZoneReveal(zone);
     this.visitedZones.add(zone.id);
     this.interactionMessage = `${zone.label} exploré. Continue ta mission.`;
+  }
+
+  private playZoneReveal(zone: IslandZone): void {
+    if (!this.scene) return;
+    const group = new THREE.Group();
+    group.position.set(zone.position.x, 2.48, zone.position.z);
+    const rings: THREE.Mesh[] = [];
+    const materials: THREE.MeshBasicMaterial[] = [];
+    for (let i = 0; i < 3; i++) {
+      const material = new THREE.MeshBasicMaterial({
+        color: zone.color,
+        transparent: true,
+        opacity: 0.9 - i * 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05 + i * 0.24, 0.035, 8, 48), material);
+      ring.rotation.x = i === 1 ? 0 : -Math.PI / 2;
+      ring.rotation.y = i === 2 ? Math.PI / 3 : 0;
+      group.add(ring);
+      rings.push(ring);
+      materials.push(material);
+    }
+    const light = new THREE.PointLight(zone.color, 3.2, 9);
+    light.position.y = 1.6;
+    group.add(light);
+    this.scene.add(group);
+    this.zoneReveals.push({ group, rings, materials, light, elapsed: 0 });
   }
 
   private discoverNearestZone(): void {
@@ -546,6 +584,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.interactionMessage = 'Aucune zone à portée. Approche-toi d’un bâtiment ou d’un fragment.';
       return;
     }
+    this.playZoneReveal(nearest);
     this.visitedZones.add(nearest.id);
     this.activeZone = nearest;
     this.interactionMessage = `${nearest.label} découvert. Appuie sur « Ouvrir le terminal » pour explorer.`;
@@ -1146,6 +1185,26 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.lastRenderTime = now;
     const delta = Math.min(this.clock.getDelta(), 0.04);
     this.updatePlayer(delta);
+    for (let i = this.zoneReveals.length - 1; i >= 0; i--) {
+      const reveal = this.zoneReveals[i];
+      reveal.elapsed += delta;
+      const progress = Math.min(reveal.elapsed / 1.65, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      reveal.rings.forEach((ring, index) => {
+        const spread = 1 + eased * (2.1 + index * 0.32);
+        ring.scale.setScalar(spread);
+        ring.rotation.z += delta * (index % 2 === 0 ? 0.8 : -0.65);
+        reveal.materials[index].opacity = (1 - eased) * (0.9 - index * 0.16);
+      });
+      reveal.light.intensity = (1 - eased) * 3.2;
+      reveal.light.distance = 9 + eased * 3;
+      if (progress >= 1) {
+        this.scene?.remove(reveal.group);
+        reveal.rings.forEach(ring => ring.geometry.dispose());
+        reveal.materials.forEach(material => material.dispose());
+        this.zoneReveals.splice(i, 1);
+      }
+    }
     for (const ripple of this.oceanRipples) {
       const phase = (ripple.userData['phase'] + delta * 0.075) % 1;
       ripple.userData['phase'] = phase;
