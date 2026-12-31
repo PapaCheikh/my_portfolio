@@ -353,6 +353,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private verticalVelocity = 0;
   private isGrounded = true;
   private walkClock = 0;
+  private idleClock = 0;
+  private landingPulse = 0;
   private animationFrame = 0;
   private readonly clock = new THREE.Clock();
   private readonly keys = new Set<string>();
@@ -1177,26 +1179,46 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const right = this.keys.has('d') || this.keys.has('arrowright');
     const moving = forward || backward || left || right;
     const sprinting = this.keys.has('shift');
+    const wasGrounded = this.isGrounded;
     const move = new THREE.Vector3(Number(right) - Number(left), 0, Number(backward) - Number(forward));
+
     if (move.lengthSq() > 0) {
       move.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.cameraYaw);
       this.player.position.addScaledVector(move, delta * (sprinting ? 8.2 : 5.1));
       this.yaw = Math.atan2(move.x, move.z);
       this.player.rotation.y = THREE.MathUtils.damp(this.player.rotation.y, this.yaw, 12, delta);
     }
+
     const radius = Math.hypot(this.player.position.x, this.player.position.z);
     if (radius > 12.35) {
       this.player.position.x *= 12.35 / radius;
       this.player.position.z *= 12.35 / radius;
     }
+
     this.verticalVelocity -= 18 * delta;
     this.player.position.y += this.verticalVelocity * delta;
     if (this.player.position.y <= 2.12) {
       this.player.position.y = 2.12;
       this.verticalVelocity = 0;
       this.isGrounded = true;
+    } else {
+      this.isGrounded = false;
     }
-    if (moving && this.isGrounded) {
+
+    if (!wasGrounded && this.isGrounded) this.landingPulse = 1;
+    this.landingPulse = Math.max(0, this.landingPulse - delta * 3.8);
+
+    if (!this.isGrounded) {
+      // Air pose: arms open slightly and legs tuck in during the jump.
+      if (this.leftArm) this.leftArm.rotation.x = THREE.MathUtils.damp(this.leftArm.rotation.x, -0.9, 9, delta);
+      if (this.rightArm) this.rightArm.rotation.x = THREE.MathUtils.damp(this.rightArm.rotation.x, -0.9, 9, delta);
+      if (this.leftArm) this.leftArm.rotation.z = THREE.MathUtils.damp(this.leftArm.rotation.z, -0.18, 8, delta);
+      if (this.rightArm) this.rightArm.rotation.z = THREE.MathUtils.damp(this.rightArm.rotation.z, 0.18, 8, delta);
+      if (this.leftLeg) this.leftLeg.rotation.x = THREE.MathUtils.damp(this.leftLeg.rotation.x, -0.32, 8, delta);
+      if (this.rightLeg) this.rightLeg.rotation.x = THREE.MathUtils.damp(this.rightLeg.rotation.x, -0.32, 8, delta);
+      if (this.playerBody) this.playerBody.position.y = THREE.MathUtils.damp(this.playerBody.position.y, 1.12, 8, delta);
+      if (this.playerHead) this.playerHead.rotation.z = THREE.MathUtils.damp(this.playerHead.rotation.z, 0, 8, delta);
+    } else if (moving) {
       this.walkClock += delta * (sprinting ? 13 : 8.5);
       const swing = Math.sin(this.walkClock) * (sprinting ? 0.72 : 0.48);
       if (this.playerBody) this.playerBody.position.y = 1.05 + Math.abs(Math.sin(this.walkClock * 2)) * (sprinting ? 0.075 : 0.045);
@@ -1205,17 +1227,26 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       if (this.rightLeg) this.rightLeg.rotation.x = -swing;
       if (this.leftArm) this.leftArm.rotation.x = -swing * 0.72;
       if (this.rightArm) this.rightArm.rotation.x = swing * 0.72;
+      if (this.leftArm) this.leftArm.rotation.z = THREE.MathUtils.damp(this.leftArm.rotation.z, 0, 9, delta);
+      if (this.rightArm) this.rightArm.rotation.z = THREE.MathUtils.damp(this.rightArm.rotation.z, 0, 9, delta);
     } else {
-      if (this.playerBody) this.playerBody.position.y = THREE.MathUtils.damp(this.playerBody.position.y, 1.05, 8, delta);
-      if (this.playerHead) this.playerHead.rotation.z = THREE.MathUtils.damp(this.playerHead.rotation.z, 0, 8, delta);
-      if (this.leftLeg) this.leftLeg.rotation.x = THREE.MathUtils.damp(this.leftLeg.rotation.x, 0, 10, delta);
-      if (this.rightLeg) this.rightLeg.rotation.x = THREE.MathUtils.damp(this.rightLeg.rotation.x, 0, 10, delta);
-      if (this.leftArm) this.leftArm.rotation.x = THREE.MathUtils.damp(this.leftArm.rotation.x, 0, 8, delta);
-      if (this.rightArm) this.rightArm.rotation.x = THREE.MathUtils.damp(this.rightArm.rotation.x, 0, 8, delta);
+      // Quiet breathing and a gentle head/arm sway keep the explorer alive at rest.
+      this.idleClock += delta;
+      const breathe = Math.sin(this.idleClock * 2.1);
+      if (this.playerBody) this.playerBody.position.y = 1.05 + breathe * 0.018;
+      if (this.playerHead) this.playerHead.rotation.z = Math.sin(this.idleClock * 0.85) * 0.025;
+      if (this.leftArm) this.leftArm.rotation.x = THREE.MathUtils.damp(this.leftArm.rotation.x, Math.sin(this.idleClock * 1.7) * 0.035, 5, delta);
+      if (this.rightArm) this.rightArm.rotation.x = THREE.MathUtils.damp(this.rightArm.rotation.x, -Math.sin(this.idleClock * 1.7) * 0.035, 5, delta);
+      if (this.leftArm) this.leftArm.rotation.z = THREE.MathUtils.damp(this.leftArm.rotation.z, 0, 8, delta);
+      if (this.rightArm) this.rightArm.rotation.z = THREE.MathUtils.damp(this.rightArm.rotation.z, 0, 8, delta);
+      if (this.leftLeg) this.leftLeg.rotation.x = THREE.MathUtils.damp(this.leftLeg.rotation.x, 0, 8, delta);
+      if (this.rightLeg) this.rightLeg.rotation.x = THREE.MathUtils.damp(this.rightLeg.rotation.x, 0, 8, delta);
     }
-    if (!this.isGrounded) {
-      if (this.leftArm) this.leftArm.rotation.x = -0.65;
-      if (this.rightArm) this.rightArm.rotation.x = -0.65;
+
+    // A brief, subtle squash on contact sells the landing without a heavy effect.
+    if (this.playerBody) {
+      const squash = this.landingPulse * 0.075;
+      this.playerBody.scale.set(1 + squash * 0.45, 1 - squash, 1 + squash * 0.45);
     }
   }
 }
