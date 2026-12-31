@@ -267,7 +267,7 @@ interface DataCore {
       .mission-panel { bottom:174px; width:min(220px,calc(100vw - 28px)); }
       .touch-controls { position:absolute; z-index:5; left:14px; right:14px; bottom:54px; display:flex; align-items:flex-end; justify-content:space-between; opacity:0; pointer-events:none; transition:opacity .2s; touch-action:none; }
       .touch-controls.visible { opacity:1; pointer-events:auto; }
-      .touch-camera-hint { position:absolute; left:50%; bottom:58px; transform:translateX(-50%); width:max-content; color:#d5e0e580; font:600 8px 'Space Grotesk'; letter-spacing:1px; pointer-events:none; }
+      .touch-camera-hint { position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); width:max-content; color:#d5e0e580; font:600 8px 'Space Grotesk'; letter-spacing:1px; pointer-events:none; }
       .touch-dpad { display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,42px); gap:5px; }
       .touch-dpad button,.touch-actions button { border:1px solid #66e4dc75; border-radius:10px; background:rgba(5,19,30,.82); color:#e7f7f5; font:600 16px 'Space Grotesk'; backdrop-filter:blur(8px); touch-action:none; user-select:none; -webkit-user-select:none; }
       .touch-dpad button:first-child { grid-column:2; }
